@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1E293B"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+    <linearGradient id="procGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="entGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1100" height="640" fill="#FFFFFF" rx="12"/>
+  <rect x="14" y="14" width="1072" height="612" fill="none" stroke="#CBD5E1" stroke-width="1.5" rx="10"/>
+
+  <!-- Title -->
+  <text x="550" y="50" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">NavX Arena — Context Diagram (DFD Level 0)</text>
+  <text x="550" y="72" text-anchor="middle" font-size="12.5" fill="#475569">System Boundary, External Entities, and Primary Data Flows (Yourdon-DeMarco Standard)</text>
+
+  <!-- Central System Process (0) -->
+  <g filter="url(#shadow)">
+    <circle cx="550" cy="340" r="128" fill="url(#procGrad)" stroke="#1D4ED8" stroke-width="2.5"/>
+    <line x1="436" y1="292" x2="664" y2="292" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="550" y="278" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8">0</text>
+    <text x="550" y="328" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">NavX Arena</text>
+    <text x="550" y="350" text-anchor="middle" font-size="14" font-weight="600" fill="#1E40AF">Multi-Algorithm</text>
+    <text x="550" y="370" text-anchor="middle" font-size="14" font-weight="600" fill="#1E40AF">Search Race System</text>
+    <text x="550" y="400" text-anchor="middle" font-size="11" fill="#475569">.NET 10 + React/Vite</text>
+  </g>
+
+  <!-- External Entity 1: User / Student (Left) -->
+  <g filter="url(#shadow)">
+    <rect x="55" y="280" width="185" height="120" rx="8" fill="url(#entGrad)" stroke="#334155" stroke-width="2"/>
+    <rect x="55" y="280" width="185" height="28" rx="8" fill="#1E293B"/>
+    <text x="147" y="299" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">EXTERNAL ENTITY</text>
+    <text x="147" y="340" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">User / Student</text>
+    <text x="147" y="362" text-anchor="middle" font-size="11.5" fill="#475569">(Web Browser Client)</text>
+  </g>
+
+  <!-- External Entity 2: SQLite Database Engine (Top Right) -->
+  <g filter="url(#shadow)">
+    <rect x="855" y="135" width="190" height="110" rx="8" fill="url(#entGrad)" stroke="#334155" stroke-width="2"/>
+    <rect x="855" y="135" width="190" height="28" rx="8" fill="#1E293B"/>
+    <text x="950" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">EXTERNAL STORAGE</text>
+    <text x="950" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">SQLite Database</text>
+    <text x="950" y="212" text-anchor="middle" font-size="11.5" fill="#475569">(data/navx_arena.db)</text>
+  </g>
+
+  <!-- External Entity 3: Browser Web Audio / Speakers (Bottom Right) -->
+  <g filter="url(#shadow)">
+    <rect x="855" y="435" width="190" height="110" rx="8" fill="url(#entGrad)" stroke="#334155" stroke-width="2"/>
+    <rect x="855" y="435" width="190" height="28" rx="8" fill="#1E293B"/>
+    <text x="950" y="454" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">EXTERNAL DEVICE</text>
+    <text x="950" y="492" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Audio Output</text>
+    <text x="950" y="512" text-anchor="middle" font-size="11.5" fill="#475569">(Web Audio / Speakers)</text>
+  </g>
+
+  <!-- Data Flows: User <-> System -->
+  <!-- User -> System (Top curved) -->
+  <path d="M 240 315 Q 330 250 428 295" fill="none" stroke="#1E293B" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="252" y="220" width="166" height="46" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="335" y="238" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Grid Map, Start/Goal,</text>
+  <text x="335" y="254" text-anchor="middle" font-size="11" fill="#334155">Algo Selection, Map CRUD</text>
+
+  <!-- System -> User (Bottom curved) -->
+  <path d="M 428 385 Q 330 430 240 365" fill="none" stroke="#1E293B" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="252" y="416" width="166" height="46" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="335" y="434" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Paths, Explored Nodes,</text>
+  <text x="335" y="450" text-anchor="middle" font-size="11" fill="#334155">Winner, Telemetry &amp; Stats</text>
+
+  <!-- Data Flows: System <-> SQLite -->
+  <path d="M 655 268 Q 755 180 855 180" fill="none" stroke="#1E293B" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="665" y="140" width="175" height="32" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="752" y="160" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Save Races &amp; Map Presets</text>
+
+  <path d="M 855 215 Q 765 255 674 302" fill="none" stroke="#1E293B" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="688" y="248" width="160" height="32" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="768" y="268" text-anchor="middle" font-size="11" fill="#334155">History, Maps &amp; Win Stats</text>
+
+  <!-- Data Flow: System -> Audio Output -->
+  <path d="M 662 402 Q 755 485 855 490" fill="none" stroke="#1E293B" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="662" y="472" width="176" height="46" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="750" y="490" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Synthesized WAV Streams</text>
+  <text x="750" y="506" text-anchor="middle" font-size="11" fill="#334155">&amp; Heuristic Audio Tones</text>
+
+  <!-- Data Flow: Audio Output -> User (Stereo Playback) -->
+  <path d="M 855 520 Q 500 555 147 402" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+  <rect x="435" y="512" width="210" height="28" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="540" y="530" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Stereo Sonification Playback</text>
+
+  <!-- Legend -->
+  <g transform="translate(55, 560)">
+    <rect x="0" y="0" width="990" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <circle cx="30" cy="22" r="10" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.8"/>
+    <text x="48" y="26" font-size="11.5" fill="#334155">Central System Process (0)</text>
+    <rect x="235" y="12" width="22" height="20" rx="3" fill="#E2E8F0" stroke="#334155" stroke-width="1.8"/>
+    <text x="266" y="26" font-size="11.5" fill="#334155">External Entity / Storage / Device</text>
+    <line x1="490" y1="22" x2="535" y2="22" stroke="#1E293B" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="545" y="26" font-size="11.5" fill="#334155">Directional Data Flow</text>
+  </g>
+</svg>
