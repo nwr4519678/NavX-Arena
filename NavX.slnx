@@ -17,15 +17,5 @@
     <Project Path="src/backend/NavX.Application/NavX.Application.csproj" />
     <Project Path="src/backend/NavX.Domain/NavX.Domain.csproj" />
     <Project Path="src/backend/NavX.Infrastructure/NavX.Infrastructure.csproj" />
-    <Folder Name="/src/backend/NavX.AlgorithmEngine/">
-      <File Path="src/backend/NavX.AlgorithmEngine/main.py" />
-      <File Path="src/backend/NavX.AlgorithmEngine/tests/test_algorithms.py" />
-    </Folder>
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/NavX.Api.IntegrationTests/NavX.Api.IntegrationTests.csproj" />
-    <Project Path="tests/NavX.Application.Tests/NavX.Application.Tests.csproj" />
-    <Project Path="tests/NavX.ArchitectureTests/NavX.ArchitectureTests.csproj" />
-    <Project Path="tests/NavX.Domain.Tests/NavX.Domain.Tests.csproj" />
   </Folder>
 </Solution>

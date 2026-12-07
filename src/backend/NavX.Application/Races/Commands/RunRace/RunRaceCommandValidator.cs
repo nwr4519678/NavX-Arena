@@ -7,11 +7,12 @@ public sealed class RunRaceCommandValidator : AbstractValidator<RunRaceCommand>
     public RunRaceCommandValidator()
     {
         RuleFor(x => x.Grid)
+            .Cascade(CascadeMode.Stop)
             .NotNull().WithMessage("Grid must not be null.")
             .NotEmpty().WithMessage("Grid must not be empty.")
             .Must(g => g.Length >= 2 && g.Length <= 50)
             .WithMessage("Grid row count must be between 2 and 50.")
-            .Must(g => g[0] is not null && g[0].Length >= 2 && g[0].Length <= 50)
+            .Must(g => g.Length > 0 && g[0] is not null && g[0].Length >= 2 && g[0].Length <= 50)
             .WithMessage("Grid column count must be between 2 and 50.")
             .Must(BeRectangular)
             .WithMessage("All rows in the grid must have identical length.")
@@ -19,10 +20,12 @@ public sealed class RunRaceCommandValidator : AbstractValidator<RunRaceCommand>
             .WithMessage("All grid cells must be 1 (open), 5 (traffic), or -1 (blocked).");
 
         RuleFor(x => x.Start)
+            .Cascade(CascadeMode.Stop)
             .NotNull().WithMessage("Start coordinates must not be null.")
             .Must(s => s.Length == 2).WithMessage("Start must be a 2-element array [row, col].");
 
         RuleFor(x => x.Goal)
+            .Cascade(CascadeMode.Stop)
             .NotNull().WithMessage("Goal coordinates must not be null.")
             .Must(g => g.Length == 2).WithMessage("Goal must be a 2-element array [row, col].");
 

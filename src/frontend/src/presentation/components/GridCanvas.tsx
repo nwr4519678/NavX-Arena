@@ -9,31 +9,26 @@ interface Props {
   cars: Record<AlgorithmName, CarState>;
   exploredCells: Record<AlgorithmName, Set<string>>;
   activePaths: Record<AlgorithmName, Position[]>;
+  activeAlgos?: Set<AlgorithmName>;
   currentTool: PaintTool;
   onCellPaint: (row: number, col: number, tool: PaintTool) => void;
   isRacing: boolean;
 }
 
-/* Animated time for pulsing effects */
-let _raf: number;
-const subscribers = new Set<() => void>();
-function startGlobalTicker() {
-  if (_raf) return;
-  const tick = () => {
-    subscribers.forEach((fn) => fn());
-    _raf = requestAnimationFrame(tick);
-  };
-  _raf = requestAnimationFrame(tick);
-}
+const ALL_ALGOS: AlgorithmName[] = ['BFS', 'DFS', 'Greedy', 'A*'];
 
 export const GridCanvas: React.FC<Props> = ({
-  grid, start, goal, cars, exploredCells, activePaths, currentTool, onCellPaint, isRacing,
+  grid, start, goal, cars, exploredCells, activePaths, activeAlgos, currentTool, onCellPaint, isRacing,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isMouseDown, setIsMouseDown] = useState(false);
   const [hoveredCell, setHoveredCell] = useState<Position | null>(null);
   const timeRef = useRef(0);
   const frameRef = useRef(0);
+
+  // Refs keep the single 60fps RAF loop reading fresh state without re-subscribing
+  const latestRef = useRef({ grid, start, goal, cars, exploredCells, activePaths, activeAlgos, hoveredCell, isRacing });
+  latestRef.current = { grid, start, goal, cars, exploredCells, activePaths, activeAlgos, hoveredCell, isRacing };
 
   const rows = grid.length;
   const cols = grid[0]?.length || 1;
@@ -69,6 +64,18 @@ export const GridCanvas: React.FC<Props> = ({
     if (!ctx) return;
 
     const render = () => {
+      const {
+        grid: g,
+        start: st,
+        goal: gl,
+        cars: cMap,
+        exploredCells: expMap,
+        activePaths: pathMap,
+        activeAlgos: actSet,
+        hoveredCell: hov,
+        isRacing: racing,
+      } = latestRef.current;
+
       timeRef.current += 0.025;
       const t = timeRef.current;
       const cellSize = getCellSize();
@@ -77,135 +84,209 @@ export const GridCanvas: React.FC<Props> = ({
 
       ctx.clearRect(0, 0, W, H);
 
-      /* ── 1. Grid background ── */
+      /* Deep cyber board backdrop */
+      ctx.fillStyle = '#040814';
+      ctx.fillRect(0, 0, W, H);
+
+      const gap = Math.max(1.5, cellSize * 0.06);
+      const tileRad = Math.max(3, cellSize * 0.16);
+
+      /* ── 1. Grid tiles (Open, Blocked, Traffic) ── */
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const val = grid[r][c];
-          const x = c * cellSize;
-          const y = r * cellSize;
-          const isStart = r === start[0] && c === start[1];
-          const isGoal  = r === goal[0]  && c === goal[1];
+          const val = g[r][c];
+          const x = c * cellSize + gap;
+          const y = r * cellSize + gap;
+          const s = cellSize - gap * 2;
+          const isStart = r === st[0] && c === st[1];
+          const isGoal = r === gl[0] && c === gl[1];
 
           if (val === CellType.Blocked) {
-            /* Blocked — dark slate with cross-hatch */
-            ctx.fillStyle = '#0d1424';
-            ctx.fillRect(x, y, cellSize, cellSize);
+            /* Solid 3D beveled cyber wall block */
             ctx.save();
-            ctx.strokeStyle = 'rgba(51,65,85,0.6)';
-            ctx.lineWidth = 1;
+            const wallGrad = ctx.createLinearGradient(x, y, x, y + s);
+            wallGrad.addColorStop(0, '#1e2b4a');
+            wallGrad.addColorStop(1, '#111a33');
+            ctx.fillStyle = wallGrad;
             ctx.beginPath();
-            for (let i = -cellSize; i < cellSize * 2; i += 7) {
-              ctx.moveTo(x + i, y);
-              ctx.lineTo(x + i + cellSize, y + cellSize);
-            }
+            ctx.roundRect(x, y, s, s, tileRad);
+            ctx.fill();
+
+            /* Crisp top-edge highlight & outer border */
+            ctx.strokeStyle = 'rgba(99, 130, 195, 0.38)';
+            ctx.lineWidth = 1;
             ctx.stroke();
+
+            /* Subtle recessed center core */
+            const inset = Math.max(3, s * 0.22);
+            ctx.fillStyle = 'rgba(7, 11, 24, 0.55)';
+            ctx.beginPath();
+            ctx.roundRect(x + inset, y + inset, s - inset * 2, s - inset * 2, Math.max(2, tileRad * 0.5));
+            ctx.fill();
             ctx.restore();
           } else if (val === CellType.Traffic) {
-            /* Traffic — amber dark with glow */
+            /* Sleek amber-orange traffic tile */
             const pulse = 0.5 + 0.5 * Math.sin(t * 2 + r * 0.5 + c * 0.3);
-            const alpha = 0.08 + pulse * 0.08;
-            ctx.fillStyle = `rgba(120, 53, 15, ${0.85})`;
-            ctx.fillRect(x, y, cellSize, cellSize);
-            ctx.fillStyle = `rgba(245, 158, 11, ${alpha})`;
-            ctx.fillRect(x, y, cellSize, cellSize);
-            /* Cost badge */
-            ctx.fillStyle = `rgba(245,158,11,${0.6 + pulse * 0.4})`;
-            ctx.font = `bold ${Math.max(9, Math.floor(cellSize * 0.35))}px JetBrains Mono, monospace`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('5', x + cellSize / 2, y + cellSize / 2);
+            ctx.save();
+            const tGrad = ctx.createLinearGradient(x, y, x + s, y + s);
+            tGrad.addColorStop(0, '#c2410c');
+            tGrad.addColorStop(1, '#7c2d12');
+            ctx.fillStyle = tGrad;
+            ctx.beginPath();
+            ctx.roundRect(x, y, s, s, tileRad);
+            ctx.fill();
+            ctx.strokeStyle = `rgba(251, 146, 60, ${0.55 + pulse * 0.35})`;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.restore();
           } else if (!isStart && !isGoal) {
-            /* Open road */
-            ctx.fillStyle = '#080f1e';
-            ctx.fillRect(x, y, cellSize, cellSize);
+            /* Clean recessed dark-navy road tile */
+            ctx.save();
+            ctx.fillStyle = '#0a1226';
+            ctx.beginPath();
+            ctx.roundRect(x, y, s, s, tileRad);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+            ctx.restore();
           }
 
           /* Hover highlight */
-          if (hoveredCell && hoveredCell[0] === r && hoveredCell[1] === c && !isRacing) {
-            ctx.fillStyle = 'rgba(255,255,255,0.05)';
-            ctx.fillRect(x, y, cellSize, cellSize);
+          if (hov && hov[0] === r && hov[1] === c && !racing) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, s, s, tileRad);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
           }
-
-          /* Grid lines */
-          ctx.strokeStyle = 'rgba(30, 41, 59, 0.8)';
-          ctx.lineWidth = 0.5;
-          ctx.strokeRect(x + 0.25, y + 0.25, cellSize - 0.5, cellSize - 0.5);
         }
       }
 
-      /* ── 2. Explored cells with glow ── */
-      const algos: AlgorithmName[] = ['BFS', 'DFS', 'Greedy', 'A*'];
+      const algos = actSet && actSet.size > 0
+        ? ALL_ALGOS.filter((a) => actSet.has(a))
+        : ALL_ALGOS;
+
+      /* ── 2. Explored cells — clean translucent neon wash (never muddies traffic tiles) ── */
       algos.forEach((algo) => {
-        const explored = exploredCells[algo];
+        const explored = expMap[algo];
         if (!explored || explored.size === 0) return;
         const cfg = ALGORITHMS[algo];
 
         explored.forEach((key) => {
           const [r, c] = key.split(',').map(Number);
-          const x = c * cellSize;
-          const y = r * cellSize;
+          const x = c * cellSize + gap;
+          const y = r * cellSize + gap;
+          const s = cellSize - gap * 2;
+          const isTraffic = g[r]?.[c] === CellType.Traffic;
 
-          /* Glow fill */
           ctx.save();
-          ctx.shadowColor = cfg.color;
-          ctx.shadowBlur = cellSize * 0.6;
-          ctx.fillStyle = cfg.lightColor;
-          ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+          ctx.beginPath();
+          ctx.roundRect(x, y, s, s, tileRad);
+          if (isTraffic) {
+            /* Keep traffic tile vivid; just add a crisp neon rim */
+            ctx.strokeStyle = cfg.color;
+            ctx.lineWidth = 1.4;
+            ctx.globalAlpha = 0.85;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = cfg.color;
+            ctx.globalAlpha = 0.16;
+            ctx.fill();
+            ctx.strokeStyle = cfg.color;
+            ctx.lineWidth = 0.9;
+            ctx.globalAlpha = 0.42;
+            ctx.stroke();
+          }
           ctx.restore();
-
-          /* Inner bright pixel at center */
-          ctx.fillStyle = cfg.color;
-          ctx.globalAlpha = 0.18;
-          ctx.fillRect(x + cellSize * 0.3, y + cellSize * 0.3, cellSize * 0.4, cellSize * 0.4);
-          ctx.globalAlpha = 1;
         });
       });
 
-      /* ── 3. Active paths — gradient lines ── */
+      /* ── 2b. Crisp Traffic '5' labels on top of wash ── */
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (g[r][c] === CellType.Traffic) {
+            ctx.save();
+            ctx.fillStyle = '#FEF3C7';
+            ctx.font = `bold ${Math.max(9, Math.floor(cellSize * 0.36))}px JetBrains Mono, monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('5', c * cellSize + cellSize / 2, r * cellSize + cellSize / 2);
+            ctx.restore();
+          }
+        }
+      }
+
+      /* ── 3. Active paths — smooth curved fiber-optic neon traces ── */
+      const traceSmoothPath = (pts: [number, number][]) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        if (pts.length === 2) {
+          ctx.lineTo(pts[1][0], pts[1][1]);
+          return;
+        }
+        for (let i = 1; i < pts.length - 1; i++) {
+          const xc = (pts[i][0] + pts[i + 1][0]) / 2;
+          const yc = (pts[i][1] + pts[i + 1][1]) / 2;
+          ctx.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last[0], last[1]);
+      };
+
       algos.forEach((algo, idx) => {
-        const path = activePaths[algo];
+        const path = pathMap[algo];
         if (!path || path.length < 2) return;
         const cfg = ALGORITHMS[algo];
-        const offset = (idx - 1.5) * (cellSize * 0.13);
+        const offset = (idx - (algos.length - 1) / 2) * (cellSize * 0.10);
+        const pts: [number, number][] = path.map((p) => [
+          p[1] * cellSize + cellSize / 2 + offset,
+          p[0] * cellSize + cellSize / 2 + offset,
+        ]);
 
-        /* Glow stroke */
+        /* Layer 1: Soft ambient neon bloom */
         ctx.save();
-        ctx.shadowColor = cfg.color;
-        ctx.shadowBlur = cellSize * 0.8;
         ctx.strokeStyle = cfg.color;
-        ctx.lineWidth = Math.max(2.5, cellSize * 0.16);
+        ctx.lineWidth = Math.max(5.5, cellSize * 0.28);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.globalAlpha = 0.9;
-
-        ctx.beginPath();
-        path.forEach((p, i) => {
-          const px = p[1] * cellSize + cellSize / 2 + offset;
-          const py = p[0] * cellSize + cellSize / 2 + offset;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
+        ctx.globalAlpha = 0.22;
+        traceSmoothPath(pts);
         ctx.stroke();
         ctx.restore();
 
-        /* Thin bright inner line */
+        /* Layer 2: Crisp saturated neon ribbon */
+        ctx.save();
+        ctx.shadowColor = cfg.color;
+        ctx.shadowBlur = cellSize * 0.35;
+        ctx.strokeStyle = cfg.color;
+        ctx.lineWidth = Math.max(2.2, cellSize * 0.11);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = 0.96;
+        traceSmoothPath(pts);
+        ctx.stroke();
+        ctx.restore();
+
+        /* Layer 3: Animated flowing energy pulse */
         ctx.save();
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(1, cellSize * 0.05);
+        ctx.lineWidth = Math.max(1.1, cellSize * 0.045);
         ctx.lineCap = 'round';
-        ctx.globalAlpha = 0.35;
-        ctx.beginPath();
-        path.forEach((p, i) => {
-          const px = p[1] * cellSize + cellSize / 2 + offset;
-          const py = p[0] * cellSize + cellSize / 2 + offset;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = 0.65;
+        ctx.setLineDash([cellSize * 0.35, cellSize * 0.9]);
+        ctx.lineDashOffset = -t * 28;
+        traceSmoothPath(pts);
         ctx.stroke();
         ctx.restore();
       });
 
-      /* ── 4. Start marker — emerald portal ── */
+      /* ── 4. Start & Goal markers ── */
       const drawPulsingMarker = (
         pr: number, pc: number,
         mainColor: string, glowColor: string, label: string,
@@ -216,7 +297,6 @@ export const GridCanvas: React.FC<Props> = ({
         const radius = cellSize * 0.38;
         const pulse = 0.5 + 0.5 * Math.sin(t2 * 3 + phase);
 
-        /* Outer ring pulse */
         ctx.save();
         ctx.beginPath();
         ctx.arc(mx, my, radius + 4 + pulse * 5, 0, Math.PI * 2);
@@ -226,12 +306,10 @@ export const GridCanvas: React.FC<Props> = ({
         ctx.stroke();
         ctx.restore();
 
-        /* Glow */
         ctx.save();
         ctx.shadowColor = glowColor;
         ctx.shadowBlur = 20 + pulse * 10;
 
-        /* Main circle */
         const grad = ctx.createRadialGradient(mx - radius * 0.3, my - radius * 0.3, 0, mx, my, radius);
         grad.addColorStop(0, '#ffffff');
         grad.addColorStop(0.4, mainColor);
@@ -241,7 +319,6 @@ export const GridCanvas: React.FC<Props> = ({
         ctx.arc(mx, my, radius, 0, Math.PI * 2);
         ctx.fill();
 
-        /* Label */
         ctx.fillStyle = '#000000';
         ctx.font = `bold ${Math.max(10, Math.floor(cellSize * 0.42))}px Space Grotesk, sans-serif`;
         ctx.textAlign = 'center';
@@ -250,49 +327,94 @@ export const GridCanvas: React.FC<Props> = ({
         ctx.restore();
       };
 
-      drawPulsingMarker(start[0], start[1], '#10B981', '#059669', 'S', t, 0);
-      drawPulsingMarker(goal[0],  goal[1],  '#EAB308', '#D97706', 'G', t, Math.PI);
+      drawPulsingMarker(st[0], st[1], '#10B981', '#059669', 'S', t, 0);
+      drawPulsingMarker(gl[0], gl[1], '#EAB308', '#D97706', 'G', t, Math.PI);
 
-      /* ── 5. Cars — glowing orbs with particle trails ── */
+      /* ── 5. Algorithm Racers — distinct shapes per algorithm ── */
       algos.forEach((algo, idx) => {
-        const car = cars[algo];
+        const car = cMap[algo];
         const cfg = ALGORITHMS[algo];
 
         const r = car.currentPosition[0] + (car.targetPosition[0] - car.currentPosition[0]) * car.progress;
         const c = car.currentPosition[1] + (car.targetPosition[1] - car.currentPosition[1]) * car.progress;
 
-        const subOffset = (idx - 1.5) * (cellSize * 0.16);
+        const subOffset = (idx - (algos.length - 1) / 2) * (cellSize * 0.16);
         const cx2 = c * cellSize + cellSize / 2 + subOffset;
         const cy2 = r * cellSize + cellSize / 2 + subOffset;
-        const carR = Math.max(5, cellSize * 0.24);
-
-        /* Arrived */
+        const carR = Math.max(5.5, cellSize * 0.25);
         const arrived = car.arrived;
 
-        /* Glow halo */
         ctx.save();
         ctx.shadowColor = cfg.color;
-        ctx.shadowBlur = arrived ? 30 : 18;
+        ctx.shadowBlur = arrived ? 28 : 16;
 
-        /* Car body gradient */
-        const cg = ctx.createRadialGradient(cx2 - carR * 0.3, cy2 - carR * 0.35, 0, cx2, cy2, carR);
+        const cg = ctx.createRadialGradient(cx2 - carR * 0.25, cy2 - carR * 0.25, 0, cx2, cy2, carR);
         cg.addColorStop(0, '#ffffff');
-        cg.addColorStop(0.3, cfg.carColor);
+        cg.addColorStop(0.35, cfg.carColor);
         cg.addColorStop(1, cfg.color);
         ctx.fillStyle = cg;
+        ctx.strokeStyle = arrived ? '#ffffff' : 'rgba(255,255,255,0.8)';
+        ctx.lineWidth = arrived ? 2.2 : 1.4;
+
         ctx.beginPath();
-        ctx.arc(cx2, cy2, carR, 0, Math.PI * 2);
-        ctx.fill();
+        if (algo === 'BFS') {
+          // Circle + outer sonar ring
+          ctx.arc(cx2, cy2, carR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx2, cy2, carR * 1.38, 0, Math.PI * 2);
+          ctx.strokeStyle = cfg.carColor;
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = 0.65;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        } else if (algo === 'DFS') {
+          // Sharp diamond (deep-dive probe)
+          const d = carR * 1.18;
+          ctx.moveTo(cx2, cy2 - d);
+          ctx.lineTo(cx2 + d, cy2);
+          ctx.lineTo(cx2, cy2 + d);
+          ctx.lineTo(cx2 - d, cy2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (algo === 'Greedy') {
+          // Forward-pointing dart/rocket oriented along movement direction
+          const dr = car.targetPosition[0] - car.currentPosition[0];
+          const dc = car.targetPosition[1] - car.currentPosition[1];
+          const angle = (dr === 0 && dc === 0) ? 0 : Math.atan2(dr, dc);
+          ctx.translate(cx2, cy2);
+          ctx.rotate(angle);
+          const s = carR * 1.25;
+          ctx.moveTo(s, 0);
+          ctx.lineTo(-s * 0.8, -s * 0.8);
+          ctx.lineTo(-s * 0.4, 0);
+          ctx.lineTo(-s * 0.8, s * 0.8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+        } else {
+          // A*: 4-point navigation star
+          const outer = carR * 1.35;
+          const inner = carR * 0.55;
+          for (let p = 0; p < 8; p++) {
+            const rad = p % 2 === 0 ? outer : inner;
+            const ang = (p * Math.PI) / 4 - Math.PI / 2;
+            const px = cx2 + Math.cos(ang) * rad;
+            const py = cy2 + Math.sin(ang) * rad;
+            if (p === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
 
-        /* White ring */
-        ctx.strokeStyle = arrived ? '#ffffff' : 'rgba(255,255,255,0.7)';
-        ctx.lineWidth = arrived ? 2.5 : 1.5;
-        ctx.stroke();
-
-        /* Algo initial label */
-        ctx.fillStyle = '#000000';
-        ctx.globalAlpha = 0.9;
-        ctx.font = `bold ${Math.max(7, Math.floor(carR * 0.9))}px Space Grotesk, monospace`;
+        ctx.fillStyle = '#040715';
+        ctx.globalAlpha = 0.92;
+        ctx.font = `bold ${Math.max(6.5, Math.floor(carR * 0.78))}px Space Grotesk, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(algo === 'A*' ? 'A*' : algo[0], cx2, cy2);
@@ -306,7 +428,7 @@ export const GridCanvas: React.FC<Props> = ({
     return () => {
       cancelAnimationFrame(frameRef.current);
     };
-  }, [grid, start, goal, cars, exploredCells, activePaths, rows, cols, getCellSize, hoveredCell, isRacing]);
+  }, [rows, cols, getCellSize]);
 
   /* ──────────────────────────────────────────────────────────
      MOUSE HANDLERS
@@ -341,13 +463,13 @@ export const GridCanvas: React.FC<Props> = ({
   const hoveredVal = hoveredCell ? grid[hoveredCell[0]][hoveredCell[1]] : null;
   const hoveredLabel =
     hoveredVal === CellType.Blocked ? 'Blocked (impassable)'
-    : hoveredVal === CellType.Traffic ? 'Traffic · Cost 5'
-    : 'Open Road · Cost 1';
+      : hoveredVal === CellType.Traffic ? 'Traffic · Cost 5'
+        : 'Open Road · Cost 1';
 
   return (
     <div className="relative flex-1 min-h-0 w-full
-      glass rounded-xl overflow-hidden border border-white/[0.07]
-      shadow-xl shadow-black/50 flex items-center justify-center p-1.5 scan-line">
+      glass-panel rounded-2xl overflow-hidden
+      shadow-2xl shadow-black/60 flex items-center justify-center p-2">
 
       {/* Corner decorations */}
       <span className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-emerald-500/30 rounded-tl-lg pointer-events-none" />
@@ -368,27 +490,43 @@ export const GridCanvas: React.FC<Props> = ({
         onMouseLeave={() => { setIsMouseDown(false); setHoveredCell(null); }}
       />
 
-      {/* Racing indicator overlay */}
-      {isRacing && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2
-          px-3 py-1.5 rounded-full glass border border-emerald-500/30
-          text-[11px] font-semibold text-emerald-400 shadow-lg animate-tick pointer-events-none">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          RACE IN PROGRESS
-        </div>
-      )}
+      {/* Top-left Status HUD */}
+      <div className="absolute top-3 left-3 flex items-center gap-2
+        px-3 py-1 rounded-full glass border border-sky-400/25
+        text-[10.5px] font-mono font-bold tracking-wider uppercase shadow-lg pointer-events-none">
+        <span className={`w-2 h-2 rounded-full ${isRacing ? 'bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400' : 'bg-sky-400/80'}`} />
+        <span className={isRacing ? 'text-emerald-300' : 'text-sky-200/90'}>
+          {isRacing ? 'Race in Progress' : 'Arena Ready'}
+        </span>
+      </div>
 
-      {/* Coordinate HUD */}
-      {hoveredCell && (
-        <div className="absolute bottom-3 left-3 px-3 py-1.5
-          glass border border-white/[0.08] rounded-xl
-          text-[11px] font-mono text-slate-300 shadow-lg backdrop-blur pointer-events-none
-          flex items-center gap-2.5">
-          <span className="text-slate-500 font-bold">[{hoveredCell[0]}, {hoveredCell[1]}]</span>
-          <span className="text-slate-600">·</span>
-          <span>{hoveredLabel}</span>
+      {/* Bottom-left Compass & Legend HUD */}
+      <div className="absolute bottom-3 left-3 flex flex-col gap-1.5 pointer-events-none">
+        {hoveredCell && (
+          <div className="px-2.5 py-1 glass border border-sky-400/25 rounded-lg
+            text-[10.5px] font-mono text-slate-200 shadow-lg flex items-center gap-2">
+            <span className="text-sky-300 font-bold">[{hoveredCell[0]}, {hoveredCell[1]}]</span>
+            <span className="text-slate-500">·</span>
+            <span>{hoveredLabel}</span>
+          </div>
+        )}
+        <div className="hidden sm:flex items-center gap-2.5 px-2.5 py-1 glass border border-white/[0.08] rounded-lg text-[10px] font-mono text-slate-300">
+          <span className="flex items-center gap-1 text-sky-300 font-bold">
+            <span className="text-[11px] leading-none">▲</span> N
+          </span>
+          <span className="text-slate-600">|</span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-3.5 h-3.5 rounded bg-amber-600/90 border border-orange-400/80 text-[8px] font-bold text-amber-100 flex items-center justify-center">5</span>
+            Traffic
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-3.5 h-3.5 rounded bg-[#0b1120] border border-slate-600/70"
+              style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(100,116,139,0.5) 2px, rgba(100,116,139,0.5) 3px)' }}
+            />
+            Blocked
+          </span>
         </div>
-      )}
+      </div>
     </div>
   );
 };

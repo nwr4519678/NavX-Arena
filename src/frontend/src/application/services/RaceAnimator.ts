@@ -131,7 +131,7 @@ export class RaceAnimator {
     let lastTime = performance.now();
 
     const loop = (time: number) => {
-      const dt = (time - lastTime) / 1000;
+      const dt = Math.min((time - lastTime) / 1000, 0.05);
       lastTime = time;
 
       this.update(dt);
@@ -287,7 +287,27 @@ export class RaceAnimator {
 
   private notify(): void {
     if (this.listener) {
-      this.listener({ ...this.state });
+      this.listener({
+        ...this.state,
+        cars: {
+          BFS: { ...this.state.cars.BFS },
+          DFS: { ...this.state.cars.DFS },
+          Greedy: { ...this.state.cars.Greedy },
+          'A*': { ...this.state.cars['A*'] },
+        },
+        exploredCells: {
+          BFS: new Set(this.state.exploredCells.BFS),
+          DFS: new Set(this.state.exploredCells.DFS),
+          Greedy: new Set(this.state.exploredCells.Greedy),
+          'A*': new Set(this.state.exploredCells['A*']),
+        },
+        activePaths: {
+          BFS: [...this.state.activePaths.BFS],
+          DFS: [...this.state.activePaths.DFS],
+          Greedy: [...this.state.activePaths.Greedy],
+          'A*': [...this.state.activePaths['A*']],
+        },
+      });
     }
   }
 }

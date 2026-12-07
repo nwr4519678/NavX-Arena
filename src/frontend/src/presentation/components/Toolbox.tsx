@@ -79,19 +79,23 @@ export const Toolbox: React.FC<Props> = ({
   onGenerateRandom, onClearGrid, onOpenSaveModal, isRacing,
 }) => {
   return (
-    <div className="h-full flex flex-col justify-between glass border border-white/[0.07] rounded-xl overflow-hidden shadow-xl shadow-black/40 p-2.5 gap-2.5">
+    <div className="h-full flex flex-col justify-between glass-panel-violet rounded-2xl overflow-hidden shadow-2xl shadow-black/50 p-3 gap-3">
       {/* Header */}
-      <div className="flex items-center justify-between pb-1.5 border-b border-white/[0.06]">
-        <div className="flex items-center gap-1.5">
-          <div className="p-1 rounded-md bg-indigo-500/10 border border-indigo-500/20">
-            <MapPin className="w-3.5 h-3.5 text-indigo-400" />
+      <div className="flex items-center justify-between pb-2 border-b border-purple-400/15">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-lg bg-purple-500/15 border border-purple-400/30">
+            <MapPin className="w-3.5 h-3.5 text-purple-300" />
           </div>
-          <span className="text-xs font-bold text-white tracking-wide" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+          <span className="text-xs font-bold text-white tracking-tight" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
             Map Painter
           </span>
         </div>
-        {isRacing && (
-          <span className="text-[9px] font-mono text-amber-400/80 uppercase font-semibold">Locked</span>
+        {isRacing ? (
+          <span className="text-[9px] font-mono text-rose-300 bg-rose-500/15 border border-rose-500/35 px-2 py-0.5 rounded-md uppercase font-bold">
+            Locked
+          </span>
+        ) : (
+          <span className="text-[9px] font-mono text-slate-400">Keys: S · G · 1 · 5 · B</span>
         )}
       </div>
 
@@ -127,7 +131,7 @@ export const Toolbox: React.FC<Props> = ({
               </span>
 
               {tool.cost && (
-                <span className={`text-[7.5px] font-mono px-1 py-0.2 rounded leading-none ${
+                <span className={`text-[7.5px] font-mono px-1 py-0.5 rounded leading-none ${
                   isSelected
                     ? `${colors.bg} ${colors.text} border ${tool.borderColor}`
                     : 'bg-black/30 text-slate-500 border border-white/[0.04]'
@@ -179,8 +183,8 @@ export const Toolbox: React.FC<Props> = ({
           onClick={onGenerateRandom}
           disabled={isRacing}
           className="btn-shimmer flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-bold
-            bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 hover:border-indigo-500/40
-            text-indigo-300 hover:text-indigo-200 transition-all duration-150 disabled:opacity-40 uppercase tracking-wide cursor-pointer"
+            bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 hover:border-purple-400/55
+            text-purple-200 hover:text-white transition-all duration-150 disabled:opacity-40 uppercase tracking-wide cursor-pointer shadow-sm shadow-purple-500/15"
         >
           <Dices className="w-3 h-3" />
           Random

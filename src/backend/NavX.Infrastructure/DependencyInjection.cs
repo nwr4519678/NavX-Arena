@@ -46,13 +46,10 @@ public static class DependencyInjection
         services.AddMemoryCache();
         services.AddSingleton<ICacheService, MemoryCacheService>();
 
-        // 4. Python Engine Options & Configuration
-        services.Configure<PythonEngineOptions>(configuration.GetSection(PythonEngineOptions.SectionName));
-
-        // 5. Engine & Cached Decorator Registration
-        services.AddScoped<PythonRaceEngine>();
+        // 4. Native C# Algorithm Engine & Cached Decorator Registration
+        services.AddSingleton<CSharpRaceEngine>();
         services.AddScoped<IRaceEngine>(sp => new CachedRaceEngine(
-            sp.GetRequiredService<PythonRaceEngine>(),
+            sp.GetRequiredService<CSharpRaceEngine>(),
             sp.GetRequiredService<ICacheService>(),
             sp.GetRequiredService<ILogger<CachedRaceEngine>>()));
 

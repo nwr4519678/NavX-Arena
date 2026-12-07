@@ -21,18 +21,18 @@ export interface AlgorithmConfig {
 export const ALGORITHMS: Record<AlgorithmName, AlgorithmConfig> = {
   BFS: {
     name: 'BFS',
-    color: '#3B82F6', // Blue
-    lightColor: 'rgba(59, 130, 246, 0.25)',
-    carColor: '#60A5FA',
+    color: '#0EA5E9', // Electric Cyan-Blue
+    lightColor: 'rgba(14, 165, 233, 0.28)',
+    carColor: '#38BDF8',
     waveform: 'sine',
     pan: -0.8,
     character: 'Calm, regular pulses (Stereo Left)',
   },
   DFS: {
     name: 'DFS',
-    color: '#EC4899', // Pink / Magenta
-    lightColor: 'rgba(236, 72, 153, 0.25)',
-    carColor: '#F472B6',
+    color: '#A855F7', // Neon Violet
+    lightColor: 'rgba(168, 85, 247, 0.28)',
+    carColor: '#C084FC',
     waveform: 'square',
     pan: -0.3,
     character: 'Descending tones (Slightly Left)',
