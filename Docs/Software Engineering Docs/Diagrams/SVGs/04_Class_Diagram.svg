@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" width="1320" height="820" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <!-- Hollow triangle for Realization / Generalization -->
+    <marker id="realize" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>
+    </marker>
+    <!-- Open arrow for Association / Dependency -->
+    <marker id="depArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1E293B" stroke-width="1.6"/>
+    </marker>
+    <!-- Filled diamond for Composition -->
+    <marker id="compDiamond" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#1E293B"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.09"/>
+    </filter>
+  </defs>
+
+  <rect width="1320" height="820" fill="#FFFFFF" rx="12"/>
+  <rect x="14" y="14" width="1292" height="792" fill="none" stroke="#CBD5E1" stroke-width="1.5" rx="10"/>
+
+  <!-- Title -->
+  <text x="660" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">NavX Arena — UML Class Diagram (4-Layer Clean Architecture)</text>
+  <text x="660" y="70" text-anchor="middle" font-size="12.5" fill="#475569">Domain Entities, Value Objects, Application Ports, and Native C# Infrastructure Implementations (UML 2.5 Standard)</text>
+
+  <!-- ==================== DOMAIN LAYER ==================== -->
+  <rect x="34" y="92" width="1252" height="225" rx="10" fill="#EFF6FF" fill-opacity="0.45" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="50" y="114" font-size="12" font-weight="700" fill="#1D4ED8">LAYER 1: NavX.Domain (Core Entities, Value Objects &amp; Contracts)</text>
+
+  <!-- Class: Race -->
+  <g filter="url(#shadow)" transform="translate(55, 130)">
+    <rect width="235" height="168" rx="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+    <rect width="235" height="32" rx="6" fill="#DBEAFE"/>
+    <text x="117" y="21" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">Race</text>
+    <line x1="0" y1="32" x2="235" y2="32" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="10" y="50" font-size="11" fill="#334155">+ Id : Guid</text>
+    <text x="10" y="66" font-size="11" fill="#334155">+ CreatedAtUtc : DateTime</text>
+    <text x="10" y="82" font-size="11" fill="#334155">+ Grid : Grid</text>
+    <text x="10" y="98" font-size="11" fill="#334155">+ Start / Goal : Position</text>
+    <text x="10" y="114" font-size="11" fill="#334155">+ Winner : AlgorithmType?</text>
+    <line x1="0" y1="126" x2="235" y2="126" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="10" y="144" font-size="11" fill="#0F172A">+ Create(...) : Race</text>
+    <text x="10" y="160" font-size="11" fill="#0F172A">+ AddResult(AlgorithmResult)</text>
+  </g>
+
+  <!-- Class: AlgorithmResult -->
+  <g filter="url(#shadow)" transform="translate(360, 130)">
+    <rect width="230" height="168" rx="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+    <rect width="230" height="32" rx="6" fill="#DBEAFE"/>
+    <text x="115" y="21" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">AlgorithmResult</text>
+    <line x1="0" y1="32" x2="230" y2="32" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="10" y="50" font-size="11" fill="#334155">+ RaceId : Guid</text>
+    <text x="10" y="66" font-size="11" fill="#334155">+ Algorithm : AlgorithmType</text>
+    <text x="10" y="82" font-size="11" fill="#334155">+ Cost : int?</text>
+    <text x="10" y="98" font-size="11" fill="#334155">+ Path : IReadOnlyList&lt;Position&gt;</text>
+    <text x="10" y="114" font-size="11" fill="#334155">+ ExploredCount : int</text>
+    <text x="10" y="130" font-size="11" fill="#334155">+ TimeMs : double</text>
+    <line x1="0" y1="140" x2="230" y2="140" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="10" y="158" font-size="11" fill="#0F172A">+ Create(...) : AlgorithmResult</text>
+  </g>
+
+  <!-- Class: Grid (ValueObject) -->
+  <g filter="url(#shadow)" transform="translate(650, 130)">
+    <rect width="230" height="168" rx="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+    <rect width="230" height="40" rx="6" fill="#DBEAFE"/>
+    <text x="115" y="15" text-anchor="middle" font-size="10" font-style="italic" fill="#1E40AF">&lt;&lt;ValueObject&gt;&gt;</text>
+    <text x="115" y="31" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">Grid</text>
+    <line x1="0" y1="40" x2="230" y2="40" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="10" y="58" font-size="11" fill="#334155">- _cells : int[][]</text>
+    <text x="10" y="74" font-size="11" fill="#334155">+ Rows / Cols : int</text>
+    <line x1="0" y1="86" x2="230" y2="86" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="10" y="104" font-size="11" fill="#0F172A">+ Contains(Position) : bool</text>
+    <text x="10" y="120" font-size="11" fill="#0F172A">+ IsTraversable(Position) : bool</text>
+    <text x="10" y="136" font-size="11" fill="#0F172A">+ CostAt(Position) : int</text>
+    <text x="10" y="152" font-size="11" fill="#0F172A">+ ToJaggedArray() : int[][]</text>
+  </g>
+
+  <!-- Interface: IWinnerPolicy -->
+  <g filter="url(#shadow)" transform="translate(945, 130)">
+    <rect width="310" height="100" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+    <rect width="310" height="40" rx="6" fill="#D1FAE5"/>
+    <text x="155" y="15" text-anchor="middle" font-size="10" font-style="italic" fill="#065F46">&lt;&lt;interface&gt;&gt;</text>
+    <text x="155" y="31" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">IWinnerPolicy</text>
+    <line x1="0" y1="40" x2="310" y2="40" stroke="#059669" stroke-width="1.2"/>
+    <text x="10" y="64" font-size="11" fill="#0F172A">+ DetermineWinner(</text>
+    <text x="18" y="80" font-size="11" fill="#0F172A">IEnumerable&lt;AlgorithmResult&gt;) : AlgorithmType?</text>
+  </g>
+
+  <!-- Composition: Race -> AlgorithmResult (1 to 1..4) -->
+  <line x1="290" y1="210" x2="360" y2="210" stroke="#1E293B" stroke-width="1.8" marker-start="url(#compDiamond)" marker-end="url(#depArrow)"/>
+  <text x="325" y="202" text-anchor="middle" font-size="10.5" fill="#334155">1..4</text>
+
+  <!-- ==================== APPLICATION LAYER ==================== -->
+  <rect x="34" y="335" width="1252" height="150" rx="10" fill="#F5F3FF" fill-opacity="0.45" stroke="#C4B5FD" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="50" y="357" font-size="12" font-weight="700" fill="#6D28D9">LAYER 2: NavX.Application (CQRS Handlers, Validation &amp; Engine Port)</text>
+
+  <!-- Class: RunRaceCommandHandler -->
+  <g filter="url(#shadow)" transform="translate(55, 372)">
+    <rect width="310" height="96" rx="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8"/>
+    <rect width="310" height="32" rx="6" fill="#EDE9FE"/>
+    <text x="155" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">RunRaceCommandHandler</text>
+    <line x1="0" y1="32" x2="310" y2="32" stroke="#7C3AED" stroke-width="1.2"/>
+    <text x="10" y="52" font-size="11" fill="#334155">- _engine : IRaceEngine</text>
+    <text x="10" y="68" font-size="11" fill="#334155">- _winnerPolicy : IWinnerPolicy</text>
+    <text x="10" y="84" font-size="11" fill="#0F172A">+ Handle(RunRaceCommand) : Task&lt;RaceResultDto&gt;</text>
+  </g>
+
+  <!-- Interface: IRaceEngine -->
+  <g filter="url(#shadow)" transform="translate(465, 372)">
+    <rect width="340" height="96" rx="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8"/>
+    <rect width="340" height="38" rx="6" fill="#EDE9FE"/>
+    <text x="170" y="14" text-anchor="middle" font-size="10" font-style="italic" fill="#5B21B6">&lt;&lt;interface&gt;&gt;</text>
+    <text x="170" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">IRaceEngine</text>
+    <line x1="0" y1="38" x2="340" y2="38" stroke="#7C3AED" stroke-width="1.2"/>
+    <text x="10" y="60" font-size="11" fill="#0F172A">+ RunAsync(grid, start, goal, algos, ct)</text>
+    <text x="18" y="76" font-size="11" fill="#0F172A">: Task&lt;EngineExecutionResult&gt;</text>
+  </g>
+
+  <!-- Dependency Handler -> IRaceEngine -->
+  <line x1="365" y1="420" x2="465" y2="420" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#depArrow)"/>
+  <text x="415" y="412" text-anchor="middle" font-size="10" fill="#475569">uses</text>
+
+  <!-- ==================== INFRASTRUCTURE LAYER ==================== -->
+  <rect x="34" y="505" width="1252" height="245" rx="10" fill="#ECFDF5" fill-opacity="0.45" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="50" y="527" font-size="12" font-weight="700" fill="#047857">LAYER 3: NavX.Infrastructure (Native C# Search Engine, Caching, WinnerPolicy &amp; Persistence)</text>
+
+  <!-- Class: CachedRaceEngine (Decorator) -->
+  <g filter="url(#shadow)" transform="translate(55, 548)">
+    <rect width="265" height="96" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+    <rect width="265" height="32" rx="6" fill="#D1FAE5"/>
+    <text x="132" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">CachedRaceEngine</text>
+    <line x1="0" y1="32" x2="265" y2="32" stroke="#059669" stroke-width="1.2"/>
+    <text x="10" y="52" font-size="11" fill="#334155">- _inner : IRaceEngine</text>
+    <text x="10" y="68" font-size="11" fill="#334155">- _cache : ICacheService</text>
+    <text x="10" y="84" font-size="11" fill="#0F172A">+ RunAsync(...) : Task&lt;EngineResult&gt;</text>
+  </g>
+
+  <!-- Class: CSharpRaceEngine -->
+  <g filter="url(#shadow)" transform="translate(380, 548)">
+    <rect width="285" height="96" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+    <rect width="285" height="32" rx="6" fill="#D1FAE5"/>
+    <text x="142" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">CSharpRaceEngine</text>
+    <line x1="0" y1="32" x2="285" y2="32" stroke="#059669" stroke-width="1.2"/>
+    <text x="10" y="52" font-size="11" fill="#334155">- _allAlgorithms : IReadOnlyList&lt;ISearchAlgorithm&gt;</text>
+    <text x="10" y="68" font-size="11" fill="#334155">- _byName : Dictionary&lt;string, ISearchAlgorithm&gt;</text>
+    <text x="10" y="84" font-size="11" fill="#0F172A">+ RunAsync(...) : Task&lt;EngineResult&gt;</text>
+  </g>
+
+  <!-- Interface: ISearchAlgorithm -->
+  <g filter="url(#shadow)" transform="translate(725, 548)">
+    <rect width="235" height="84" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+    <rect width="235" height="36" rx="6" fill="#D1FAE5"/>
+    <text x="117" y="13" text-anchor="middle" font-size="10" font-style="italic" fill="#065F46">&lt;&lt;interface&gt;&gt;</text>
+    <text x="117" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">ISearchAlgorithm</text>
+    <line x1="0" y1="36" x2="235" y2="36" stroke="#059669" stroke-width="1.2"/>
+    <text x="10" y="55" font-size="11" fill="#334155">+ Type : AlgorithmType</text>
+    <text x="10" y="71" font-size="11" fill="#0F172A">+ Search(Grid, Start, Goal)</text>
+  </g>
+
+  <!-- Concrete Strategy Classes (Bottom Row) -->
+  <g filter="url(#shadow)">
+    <rect x="405" y="680" width="165" height="48" rx="6" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+    <text x="487" y="700" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">BreadthFirstSearch</text>
+    <text x="487" y="717" text-anchor="middle" font-size="10" fill="#0284C7">Queue (FIFO)</text>
+
+    <rect x="590" y="680" width="165" height="48" rx="6" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.8"/>
+    <text x="672" y="700" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">DepthFirstSearch</text>
+    <text x="672" y="717" text-anchor="middle" font-size="10" fill="#7E22CE">Stack (LIFO)</text>
+
+    <rect x="775" y="680" width="175" height="48" rx="6" fill="#FFFFFF" stroke="#F97316" stroke-width="1.8"/>
+    <text x="862" y="700" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">GreedyBestFirstSearch</text>
+    <text x="862" y="717" text-anchor="middle" font-size="10" fill="#C2410C">PriorityQueue h(n)</text>
+
+    <rect x="970" y="680" width="165" height="48" rx="6" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+    <text x="1052" y="700" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">AStarSearch</text>
+    <text x="1052" y="717" text-anchor="middle" font-size="10" fill="#047857">PriorityQueue f=g+h</text>
+  </g>
+
+  <!-- Class: WinnerPolicyService -->
+  <g filter="url(#shadow)" transform="translate(1010, 548)">
+    <rect width="245" height="84" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+    <rect width="245" height="32" rx="6" fill="#D1FAE5"/>
+    <text x="122" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">WinnerPolicyService</text>
+    <line x1="0" y1="32" x2="245" y2="32" stroke="#059669" stroke-width="1.2"/>
+    <text x="10" y="52" font-size="11" fill="#334155">+ CostWeight = 0.6, Time = 0.4</text>
+    <text x="10" y="70" font-size="11" fill="#0F172A">+ DetermineWinner(...) : AlgorithmType?</text>
+  </g>
+
+  <!-- Realization Arrows (Dashed + Hollow Triangle) -->
+  <!-- CachedRaceEngine ..|> IRaceEngine -->
+  <path d="M 188 548 L 188 492 L 560 492 L 560 468" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#realize)"/>
+  <!-- CSharpRaceEngine ..|> IRaceEngine -->
+  <line x1="560" y1="548" x2="560" y2="468" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#realize)"/>
+  <!-- WinnerPolicyService ..|> IWinnerPolicy -->
+  <line x1="1132" y1="548" x2="1132" y2="230" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#realize)"/>
+  <!-- CSharpRaceEngine -> ISearchAlgorithm -->
+  <line x1="665" y1="590" x2="725" y2="590" stroke="#1E293B" stroke-width="1.6" marker-start="url(#compDiamond)" marker-end="url(#depArrow)"/>
+  <!-- 4 Strategies ..|> ISearchAlgorithm -->
+  <path d="M 487 680 L 487 658 L 842 658 L 842 632" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#realize)"/>
+  <path d="M 672 680 L 672 658" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M 862 680 L 862 658" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M 1052 680 L 1052 658 L 842 658" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+  <!-- Legend -->
+  <g transform="translate(34, 764)">
+    <rect x="0" y="0" width="1252" height="34" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <line x1="20" y1="17" x2="70" y2="17" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#realize)"/>
+    <text x="80" y="21" font-size="11" fill="#334155">Interface Realization (implements)</text>
+    <line x1="310" y1="17" x2="365" y2="17" stroke="#1E293B" stroke-width="1.6" marker-start="url(#compDiamond)" marker-end="url(#depArrow)"/>
+    <text x="375" y="21" font-size="11" fill="#334155">Composition (owns lifecycle)</text>
+    <line x1="585" y1="17" x2="635" y2="17" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#depArrow)"/>
+    <text x="645" y="21" font-size="11" fill="#334155">Dependency (uses)</text>
+  </g>
+</svg>

@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1E293B"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="760" fill="#FFFFFF" rx="12"/>
+  <rect x="14" y="14" width="1172" height="732" fill="none" stroke="#CBD5E1" stroke-width="1.5" rx="10"/>
+
+  <!-- Title -->
+  <text x="600" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">NavX Arena — Data Flow Diagram (DFD Level 1)</text>
+  <text x="600" y="70" text-anchor="middle" font-size="12.5" fill="#475569">Functional Decomposition of Processes, Data Stores, and External Entities (Gane &amp; Sarson Notation)</text>
+
+  <!-- External Entity: User (Left) -->
+  <g filter="url(#shadow)">
+    <rect x="36" y="305" width="150" height="110" rx="8" fill="#F1F5F9" stroke="#1E293B" stroke-width="2"/>
+    <rect x="36" y="305" width="150" height="24" rx="8" fill="#1E293B"/>
+    <text x="111" y="321" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">EXTERNAL ENTITY</text>
+    <text x="111" y="358" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">User / Student</text>
+    <text x="111" y="378" text-anchor="middle" font-size="11" fill="#475569">React / Vite UI</text>
+  </g>
+
+  <!-- Process 1.0: Validate & Execute Search Race -->
+  <g filter="url(#shadow)">
+    <rect x="290" y="120" width="220" height="105" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+    <line x1="290" y1="148" x2="510" y2="148" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="400" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">1.0</text>
+    <text x="400" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Validate &amp; Execute</text>
+    <text x="400" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Search Race</text>
+    <text x="400" y="214" text-anchor="middle" font-size="10.5" fill="#475569">BFS · DFS · Greedy · A* (C#)</text>
+  </g>
+
+  <!-- Process 2.0: Compute Winner & Telemetry -->
+  <g filter="url(#shadow)">
+    <rect x="615" y="120" width="215" height="105" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <line x1="615" y1="148" x2="830" y2="148" stroke="#059669" stroke-width="1.5"/>
+    <text x="722" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">2.0</text>
+    <text x="722" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Rank Winner &amp;</text>
+    <text x="722" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Build Telemetry</text>
+    <text x="722" y="214" text-anchor="middle" font-size="10.5" fill="#475569">0.6*Cost + 0.4*Time Score</text>
+  </g>
+
+  <!-- Process 3.0: Manage Map Library -->
+  <g filter="url(#shadow)">
+    <rect x="290" y="310" width="220" height="100" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+    <line x1="290" y1="338" x2="510" y2="338" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="400" y="329" text-anchor="middle" font-size="12" font-weight="700" fill="#7C3AED">3.0</text>
+    <text x="400" y="366" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Manage Map Library</text>
+    <text x="400" y="388" text-anchor="middle" font-size="10.5" fill="#475569">Save / Load / Delete Presets</text>
+  </g>
+
+  <!-- Process 4.0: Query History, Replay & Stats -->
+  <g filter="url(#shadow)">
+    <rect x="290" y="475" width="220" height="100" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+    <line x1="290" y1="503" x2="510" y2="503" stroke="#D97706" stroke-width="1.5"/>
+    <text x="400" y="494" text-anchor="middle" font-size="12" font-weight="700" fill="#D97706">4.0</text>
+    <text x="400" y="531" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Query History, Replay</text>
+    <text x="400" y="553" text-anchor="middle" font-size="10.5" fill="#475569">&amp; Aggregate Win Stats</text>
+  </g>
+
+  <!-- Process 5.0: Synthesize Audio Sonification -->
+  <g filter="url(#shadow)">
+    <rect x="615" y="555" width="215" height="100" rx="12" fill="#FDF2F8" stroke="#DB2777" stroke-width="2"/>
+    <line x1="615" y1="583" x2="830" y2="583" stroke="#DB2777" stroke-width="1.5"/>
+    <text x="722" y="574" text-anchor="middle" font-size="12" font-weight="700" fill="#DB2777">5.0</text>
+    <text x="722" y="611" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Synthesize Audio</text>
+    <text x="722" y="633" text-anchor="middle" font-size="10.5" fill="#475569">NAudio WAV Effects &amp; Tones</text>
+  </g>
+
+  <!-- Data Store D1: In-Memory Cache (Open-ended rectangle) -->
+  <g>
+    <path d="M 1150 135 L 925 135 L 925 195 L 1150 195" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+    <line x1="965" y1="135" x2="965" y2="195" stroke="#334155" stroke-width="1.8"/>
+    <text x="945" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">D1</text>
+    <text x="1055" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Memory Race Cache</text>
+    <text x="1055" y="180" text-anchor="middle" font-size="10.5" fill="#475569">(CachedRaceEngine)</text>
+  </g>
+
+  <!-- Data Store D2: SQLite Database (Races & Maps) -->
+  <g>
+    <path d="M 1150 325 L 925 325 L 925 395 L 1150 395" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+    <line x1="965" y1="325" x2="965" y2="395" stroke="#334155" stroke-width="1.8"/>
+    <text x="945" y="365" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">D2</text>
+    <text x="1055" y="356" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">SQLite Database</text>
+    <text x="1055" y="375" text-anchor="middle" font-size="10.5" fill="#475569">(Races, Results, SavedMaps)</text>
+  </g>
+
+  <!-- Data Store D3: Pre-Generated WAV Assets -->
+  <g>
+    <path d="M 1150 575 L 925 575 L 925 635 L 1150 635" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+    <line x1="965" y1="575" x2="965" y2="635" stroke="#334155" stroke-width="1.8"/>
+    <text x="945" y="610" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">D3</text>
+    <text x="1055" y="602" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">WAV Audio Assets</text>
+    <text x="1055" y="620" text-anchor="middle" font-size="10.5" fill="#475569">(In-Memory Sound Bank)</text>
+  </g>
+
+  <!-- Arrows / Data Flows -->
+  <!-- User -> 1.0 -->
+  <path d="M 111 305 L 111 172 L 290 172" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="200" y="164" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F172A">Grid, Start, Goal, Algos</text>
+
+  <!-- 1.0 -> 2.0 -->
+  <path d="M 510 172 L 615 172" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="562" y="162" text-anchor="middle" font-size="10.5" fill="#334155">Algo Results</text>
+
+  <!-- 1.0 <-> D1 (Cache) -->
+  <path d="M 400 120 L 400 95 L 1035 95 L 1035 135" fill="none" stroke="#1E293B" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="720" y="89" text-anchor="middle" font-size="10.5" fill="#334155">Cache Lookup / Store (SHA-256 Grid Key)</text>
+
+  <!-- 2.0 -> D2 (Persist Race) -->
+  <path d="M 780 225 L 780 345 L 925 345" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="852" y="337" text-anchor="middle" font-size="10.5" fill="#334155">Save Race</text>
+
+  <!-- 2.0 -> User (Race Result) -->
+  <path d="M 670 225 L 670 265 L 145 265 L 145 305" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="405" y="258" text-anchor="middle" font-size="10.5" font-weight="600" fill="#059669">RaceResultDto (Paths, Explored, Winner, Score)</text>
+
+  <!-- User <-> 3.0 -->
+  <path d="M 186 345 L 290 345" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="238" y="338" text-anchor="middle" font-size="10" fill="#334155">Map CRUD</text>
+  <path d="M 290 375 L 186 375" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="238" y="390" text-anchor="middle" font-size="10" fill="#334155">MapDto List</text>
+
+  <!-- 3.0 <-> D2 -->
+  <path d="M 510 365 L 925 365" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="690" y="358" text-anchor="middle" font-size="10.5" fill="#334155">Read / Write / Delete SavedMaps</text>
+
+  <!-- User <-> 4.0 -->
+  <path d="M 111 415 L 111 525 L 290 525" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="200" y="517" text-anchor="middle" font-size="10.5" fill="#334155">History / Stats Request</text>
+
+  <!-- D2 -> 4.0 -->
+  <path d="M 980 395 L 980 510 L 510 510" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="745" y="502" text-anchor="middle" font-size="10.5" fill="#334155">Historical Races &amp; Win Aggregations</text>
+
+  <!-- 4.0 -> 1.0 (Replay re-runs engine for full explored stream) -->
+  <path d="M 510 490 L 560 490 L 560 205 L 510 205" fill="none" stroke="#D97706" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+  <text x="572" y="310" font-size="10" font-weight="600" fill="#B45309">Replay</text>
+  <text x="572" y="324" font-size="10" fill="#B45309">Re-run</text>
+
+  <!-- User <-> 5.0 -->
+  <path d="M 85 415 L 85 615 L 615 615" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="345" y="607" text-anchor="middle" font-size="10.5" fill="#334155">Audio Effect / Tone Request &lt;-&gt; WAV Binary Stream</text>
+
+  <!-- 5.0 <-> D3 -->
+  <path d="M 830 605 L 925 605" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="877" y="597" text-anchor="middle" font-size="10" fill="#334155">WAV</text>
+
+  <!-- Footer Legend -->
+  <g transform="translate(36, 692)">
+    <rect x="0" y="0" width="1128" height="38" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <rect x="20" y="9" width="28" height="20" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <text x="58" y="23" font-size="11.5" fill="#334155">Process (1.0 - 5.0)</text>
+    <path d="M 240 9 L 210 9 L 210 29 L 240 29" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+    <text x="252" y="23" font-size="11.5" fill="#334155">Data Store (D1 - D3)</text>
+    <rect x="430" y="9" width="24" height="20" rx="3" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.6"/>
+    <text x="464" y="23" font-size="11.5" fill="#334155">External Entity</text>
+    <line x1="610" y1="19" x2="655" y2="19" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="666" y="23" font-size="11.5" fill="#334155">Data Flow</text>
+  </g>
+</svg>
