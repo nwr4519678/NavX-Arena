@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import confetti from 'canvas-confetti';
+import { AlertCircle, X } from 'lucide-react';
 import { useContainer } from '../../app/container';
 import {
   AlgorithmName,
@@ -54,6 +55,8 @@ export const ArenaPage: React.FC = () => {
   const [selectedAlgos, setSelectedAlgos] = useState<Set<AlgorithmName>>(
     () => new Set<AlgorithmName>(['BFS', 'DFS', 'Greedy', 'A*'])
   );
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const prevCompletedRef = useRef(false);
 
   // Modals
   const [legendOpen, setLegendOpen] = useState(false);
@@ -66,16 +69,44 @@ export const ArenaPage: React.FC = () => {
   useEffect(() => {
     const unsubscribe = raceAnimator.subscribe((state) => {
       setAnimState(state);
-      if (state.isCompleted && state.winner) {
+      if (state.isCompleted && !prevCompletedRef.current && state.winner) {
         confetti({
-          particleCount: 100,
+          particleCount: 90,
           spread: 70,
           origin: { y: 0.6 },
         });
       }
+      prevCompletedRef.current = state.isCompleted;
     });
     return () => unsubscribe();
   }, [raceAnimator]);
+
+  // Keyboard shortcuts for painting tools & Escape to close modals
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLegendOpen(false);
+        setHistoryOpen(false);
+        setStatsOpen(false);
+        setSaveModalOpen(false);
+        setErrorMsg(null);
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || legendOpen || historyOpen || statsOpen || saveModalOpen) {
+        return;
+      }
+      if (animState.isRunning) return;
+      const k = e.key.toLowerCase();
+      if (k === 's') setCurrentTool('start');
+      else if (k === 'g') setCurrentTool('goal');
+      else if (k === '1') setCurrentTool('open');
+      else if (k === '5') setCurrentTool('traffic');
+      else if (k === 'b') setCurrentTool('blocked');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [animState.isRunning, legendOpen, historyOpen, statsOpen, saveModalOpen]);
 
   // Handle cell paint
   const handleCellPaint = useCallback(
@@ -145,6 +176,7 @@ export const ArenaPage: React.FC = () => {
   // Start race
   const handleStartRace = async () => {
     setIsLoading(true);
+    setErrorMsg(null);
     await soundPlayer.unlockAudio();
     soundPlayer.playEvent('countdown_go');
 
@@ -157,7 +189,7 @@ export const ArenaPage: React.FC = () => {
       raceAnimator.start();
       setIsPaused(false);
     } catch (err: unknown) {
-      alert((err as Error).message || 'Failed to run race.');
+      setErrorMsg((err as Error).message || 'Failed to run race. Check API connection.');
       soundPlayer.playEvent('nopath');
     } finally {
       setIsLoading(false);
@@ -236,10 +268,16 @@ export const ArenaPage: React.FC = () => {
     setStart(replay.start);
     setGoal(replay.goal);
     setLastResult(replay);
+    setSelectedAlgos(new Set(replay.results.map((r) => r.algorithm)));
     raceAnimator.setRace(replay);
     raceAnimator.start();
     setIsPaused(false);
   };
+
+  // Algorithms participating in the currently displayed race (or selected for next race)
+  const displayedAlgos: Set<AlgorithmName> = lastResult
+    ? new Set(lastResult.results.map((r) => r.algorithm))
+    : selectedAlgos;
 
   const timeResults: Record<AlgorithmName, number> = {
     BFS: lastResult?.results.find((r) => r.algorithm === 'BFS')?.timeMs ?? 0,
@@ -257,13 +295,13 @@ export const ArenaPage: React.FC = () => {
   };
 
   return (
-    <div className="h-screen bg-slate-950 text-slate-100 flex flex-col font-sans grid-bg overflow-hidden">
-      {/* Ambient radial glows */}
+    <div className="h-screen bg-[#040715] text-slate-100 flex flex-col font-sans grid-bg overflow-hidden">
+      {/* Ambient neon esports radial glows */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-emerald-500/5 blur-3xl animate-float" />
-        <div className="absolute top-1/2 -right-24 w-80 h-80 rounded-full bg-blue-500/5 blur-3xl"
+        <div className="absolute -top-36 left-1/6 w-[32rem] h-[32rem] rounded-full bg-sky-500/15 blur-3xl animate-float" />
+        <div className="absolute top-1/4 -right-28 w-[30rem] h-[30rem] rounded-full bg-purple-600/15 blur-3xl"
           style={{ animation: 'navx-float 4s ease-in-out 1s infinite' }} />
-        <div className="absolute bottom-0 left-1/3 w-72 h-72 rounded-full bg-purple-500/4 blur-3xl"
+        <div className="absolute -bottom-24 left-1/3 w-[28rem] h-[28rem] rounded-full bg-indigo-500/12 blur-3xl"
           style={{ animation: 'navx-float 5s ease-in-out 2s infinite' }} />
       </div>
 
@@ -288,6 +326,7 @@ export const ArenaPage: React.FC = () => {
               cars={animState.cars}
               exploredCells={animState.exploredCells}
               activePaths={animState.activePaths}
+              activeAlgos={displayedAlgos}
               currentTool={currentTool}
               onCellPaint={handleCellPaint}
               isRacing={animState.isRunning}
@@ -331,10 +370,25 @@ export const ArenaPage: React.FC = () => {
             isCompleted={animState.isCompleted}
             timeResults={lastResult ? timeResults : undefined}
             finalCosts={lastResult ? finalCosts : undefined}
-            activeAlgos={selectedAlgos}
+            activeAlgos={displayedAlgos}
           />
         </div>
       </main>
+
+      {/* Non-blocking Error Toast */}
+      {errorMsg && (
+        <div className="fixed bottom-4 right-4 z-50 max-w-sm flex items-center gap-2.5 px-4 py-3 rounded-xl
+          bg-rose-950/90 border border-rose-500/40 text-rose-200 text-xs shadow-2xl shadow-black/70 backdrop-blur-md">
+          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          <span className="flex-1">{errorMsg}</span>
+          <button
+            onClick={() => setErrorMsg(null)}
+            className="p-1 rounded-lg hover:bg-white/10 text-rose-300 transition-colors cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Modals */}
       <SonificationLegend isOpen={legendOpen} onClose={() => setLegendOpen(false)} />

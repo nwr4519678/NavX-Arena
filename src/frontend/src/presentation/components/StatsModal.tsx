@@ -14,14 +14,16 @@ export const StatsModal: React.FC<Props> = ({ isOpen, onClose }) => {
   const { statsGateway } = useContainer();
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setLoading(true);
+      setError(null);
       statsGateway
         .getStats()
         .then((s) => setStats(s))
-        .catch(() => {})
+        .catch((err: unknown) => setError((err as Error).message || 'Failed to load statistics.'))
         .finally(() => setLoading(false));
     }
   }, [isOpen, statsGateway]);
@@ -34,10 +36,15 @@ export const StatsModal: React.FC<Props> = ({ isOpen, onClose }) => {
     : ALGO_LIST;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop-enter"
-      style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)' }}>
-      <div className="glass-bright rounded-2xl max-w-2xl w-full shadow-2xl shadow-black/70
-        max-h-[90vh] flex flex-col modal-panel-enter border border-white/[0.1]">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop-enter"
+      style={{ background: 'rgba(3, 6, 18, 0.62)', backdropFilter: 'blur(10px)' }}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="glass-bright rounded-2xl max-w-2xl w-full overflow-hidden
+        max-h-[90vh] flex flex-col modal-panel-enter">
+        <div className="h-[2px] shrink-0 bg-gradient-to-r from-sky-400 via-cyan-300 to-purple-500" />
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
@@ -63,10 +70,15 @@ export const StatsModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-          {loading || !stats ? (
+          {loading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <div className="w-10 h-10 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
               <span className="text-sm text-slate-500 font-mono">Loading metrics…</span>
+            </div>
+          ) : error || !stats ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-3 text-rose-400">
+              <BarChart3 className="w-10 h-10 opacity-30" />
+              <p className="text-sm font-mono">{error || 'No statistics available.'}</p>
             </div>
           ) : (
             <>

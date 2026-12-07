@@ -11,16 +11,16 @@
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
     /* Algorithm brand colors */
-    --color-bfs: #3B82F6;
-    --color-dfs: #EC4899;
+    --color-bfs: #0EA5E9;
+    --color-dfs: #A855F7;
     --color-greedy: #F97316;
     --color-astar: #10B981;
 
     /* Glow intensities */
-    --glow-bfs: rgba(59, 130, 246, 0.6);
-    --glow-dfs: rgba(236, 72, 153, 0.6);
-    --glow-greedy: rgba(249, 115, 22, 0.6);
-    --glow-astar: rgba(16, 185, 129, 0.6);
+    --glow-bfs: rgba(14, 165, 233, 0.65);
+    --glow-dfs: rgba(168, 85, 247, 0.65);
+    --glow-greedy: rgba(249, 115, 22, 0.65);
+    --glow-astar: rgba(16, 185, 129, 0.65);
   }
 
   html {
@@ -28,11 +28,13 @@
   }
 
   body {
-    @apply bg-slate-950 text-slate-100 antialiased;
+    @apply bg-[#040715] text-slate-100 antialiased;
     font-family: var(--font-sans);
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+      radial-gradient(ellipse 65% 45% at 15% 10%, rgba(14, 165, 233, 0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 55% 45% at 85% 20%, rgba(168, 85, 247, 0.18) 0%, transparent 58%),
+      radial-gradient(ellipse 55% 40% at 75% 90%, rgba(139, 92, 246, 0.16) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 35% at 15% 85%, rgba(6, 182, 212, 0.12) 0%, transparent 55%);
     background-attachment: fixed;
   }
 
@@ -59,17 +61,48 @@
    GLASSMORPHISM PANELS
    ============================================================ */
 .glass {
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(8, 13, 30, 0.80);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+}
+
+.glass-panel {
+  position: relative;
+  background: linear-gradient(160deg, rgba(10, 18, 44, 0.88) 0%, rgba(5, 9, 24, 0.94) 100%);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  border: 1.5px solid rgba(56, 189, 248, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.22),
+    inset 0 0 28px rgba(14, 165, 233, 0.08),
+    0 0 28px -6px rgba(14, 165, 233, 0.42),
+    0 20px 45px -20px rgba(0, 0, 0, 0.85);
+}
+
+.glass-panel-violet {
+  position: relative;
+  background: linear-gradient(160deg, rgba(16, 14, 46, 0.88) 0%, rgba(8, 8, 26, 0.94) 100%);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  border: 1.5px solid rgba(168, 85, 247, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(216, 180, 254, 0.22),
+    inset 0 0 28px rgba(168, 85, 247, 0.10),
+    0 0 32px -6px rgba(168, 85, 247, 0.48),
+    0 20px 45px -20px rgba(0, 0, 0, 0.85);
 }
 
 .glass-bright {
-  background: rgba(30, 41, 59, 0.6);
-  backdrop-filter: blur(24px) saturate(1.6);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(160deg, rgba(11, 18, 44, 0.72) 0%, rgba(6, 10, 26, 0.78) 100%);
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  border: 1.5px solid rgba(56, 189, 248, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.22),
+    inset 0 0 32px rgba(168, 85, 247, 0.08),
+    0 0 45px -10px rgba(14, 165, 233, 0.38),
+    0 24px 60px -15px rgba(0, 0, 0, 0.85);
 }
 
 /* ============================================================
@@ -217,10 +250,10 @@
 /* ============================================================
    ALGO CARD HOVER BORDER GLOW
    ============================================================ */
-.algo-card-bfs:hover   { border-color: rgba(59,130,246,0.6);  box-shadow: 0 0 24px rgba(59,130,246,0.15); }
-.algo-card-dfs:hover   { border-color: rgba(236,72,153,0.6);  box-shadow: 0 0 24px rgba(236,72,153,0.15); }
-.algo-card-greedy:hover{ border-color: rgba(249,115,22,0.6);  box-shadow: 0 0 24px rgba(249,115,22,0.15); }
-.algo-card-astar:hover { border-color: rgba(16,185,129,0.6);  box-shadow: 0 0 24px rgba(16,185,129,0.15); }
+.algo-card-bfs:hover   { border-color: rgba(14,165,233,0.75);  box-shadow: 0 0 28px rgba(14,165,233,0.22); }
+.algo-card-dfs:hover   { border-color: rgba(168,85,247,0.75);  box-shadow: 0 0 28px rgba(168,85,247,0.22); }
+.algo-card-greedy:hover{ border-color: rgba(249,115,22,0.75);  box-shadow: 0 0 28px rgba(249,115,22,0.22); }
+.algo-card-astar:hover { border-color: rgba(16,185,129,0.75);  box-shadow: 0 0 28px rgba(16,185,129,0.22); }
 
 /* ============================================================
    MODAL BACKDROP ENTRY

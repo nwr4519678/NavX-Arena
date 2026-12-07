@@ -37,10 +37,15 @@ export const SonificationLegend: React.FC<Props> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop-enter"
-      style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)' }}>
-      <div className="glass-bright rounded-2xl max-w-2xl w-full shadow-2xl shadow-black/70
-        max-h-[90vh] flex flex-col modal-panel-enter border border-white/[0.1]">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop-enter"
+      style={{ background: 'rgba(3, 6, 18, 0.62)', backdropFilter: 'blur(10px)' }}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="glass-bright rounded-2xl max-w-2xl w-full overflow-hidden
+        max-h-[90vh] flex flex-col modal-panel-enter">
+        <div className="h-[2px] shrink-0 bg-gradient-to-r from-sky-400 via-cyan-300 to-purple-500" />
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
