@@ -1,0 +1,1544 @@
+{
+    "info":  {
+                 "_postman_id":  "d09ad67f-acff-498b-baee-631f4f66d30d",
+                 "name":  "NavX Arena  Complete Verification \u0026 Testing Suite",
+                 "description":  "# NavX Arena - Software Verification \u0026 Testing Suite\n\nComplete automated API verification suite aligned with **Software_Verification_Testing_Report.docx** for the **NavX Arena** 4-layer .NET 10 Clean Architecture backend (NavX.Domain, NavX.Application, NavX.Infrastructure, NavX.Api).\n\n---\n\n## Functional Requirements Coverage\n\n| ID | Requirement | Covered In |\n|---|---|---|\n| **FR-01** | System health monitoring and OpenAPI v1 specification | Folder 01 |\n| **FR-02** | Multi-algorithm pathfinding (BFS, DFS, Greedy, A*) and input validation | Folder 02, Folder 05 |\n| **FR-03** | Algorithm subset selection, in-memory result caching, and deterministic replay | Folder 02 |\n| **FR-04** | Map Library CRUD persistence in SQLite via EF Core | Folder 03 |\n| **FR-05** | Global algorithm win counts and win-rate statistics | Folder 04 |\n| **FR-06** | NAudio WAV sound-effect streaming and dynamic waveform tone synthesis | Folder 04 |\n\n---\n\n## How to Run\n\n1. Start the backend server: `dotnet run --project src/backend/NavX.Api/NavX.Api.csproj`\n2. Default base URL is pre-configured as `{{baseUrl}}` = `http://localhost:5000`.\n3. Click **Run** on this collection in Postman Collection Runner to execute all **28 requests** in order.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "type":  "string",
+                         "value":  "http://localhost:5000"
+                     },
+                     {
+                         "key":  "raceId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "mapId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "stMapId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "stRaceId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "effectName",
+                         "value":  "",
+                         "type":  "string"
+                     }
+                 ],
+    "item":  [
+                 {
+                     "name":  "01. System Health \u0026 OpenAPI (FR-01)",
+                     "item":  [
+                                  {
+                                      "name":  "FR-01a: Root Health Check",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Response time \u003c 500ms\", () =\u003e pm.expect(pm.response.responseTime).to.be.below(500));",
+                                                                                    "pm.test(\"Status is Healthy\", () =\u003e { const j = pm.response.json(); pm.expect(j.status).to.eql(\"Healthy\"); pm.expect(j.timestamp).to.be.a(\"string\"); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/health",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "health"
+                                                                           ]
+                                                              },
+                                                      "description":  "Verifies the .NET 10 server is up and healthy.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "FR-01b: API Health Check",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"API is Healthy\", () =\u003e pm.expect(pm.response.json().status).to.eql(\"Healthy\"));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/health",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "health"
+                                                                           ]
+                                                              },
+                                                      "description":  "Verifies /api/health endpoint used by frontend live indicator.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "FR-01c: Swagger OpenAPI Spec",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Valid OpenAPI JSON with /api/races\", () =\u003e { const j = pm.response.json(); pm.expect(j.paths).to.have.property(\"/api/races\"); pm.expect(j.paths).to.have.property(\"/api/maps\"); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/swagger/v1/swagger.json",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "swagger",
+                                                                               "v1",
+                                                                               "swagger.json"
+                                                                           ]
+                                                              },
+                                                      "description":  "Verifies OpenAPI v1 documentation is served.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ],
+                     "description":  "### Overview\n\nVerifies that the **NavX.Api** (.NET 10) server is live, responds within acceptable latency (\u003c 500 ms), and serves valid OpenAPI v1 documentation.\n\n| Field | Details |\n|---|---|\n| **Report Section** | Section 2.3 (Functional Requirements) |\n| **Requirements** | FR-01 |\n| **Modules Under Test** | Program.cs, SwaggerExtensions.cs |\n| **Preconditions** | Server running at {{baseUrl}} (http://localhost:5000) |\n\n---\n\n### Test Cases\n\n| Test ID | Method \u0026 Endpoint | Expected | Verification Goal |\n|---|---|---|---|\n| **FR-01a** | GET /health | 200 OK | Returns Healthy status and UTC timestamp under 500ms |\n| **FR-01b** | GET /api/health | 200 OK | Confirms frontend API health indicator endpoint |\n| **FR-01c** | GET /swagger/v1/swagger.json | 200 OK | Valid OpenAPI JSON containing /api/races and /api/maps |"
+                 },
+                 {
+                     "name":  "02. Race Engine \u0026 Algorithms - Unit/API Tests (UT-01..UT-06)",
+                     "item":  [
+                                  {
+                                      "name":  "UT-01: Run Race  All 4 Algorithms (Weighted Grid)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 201 Created\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const j = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\"raceId\", j.id);",
+                                                                                    "pm.test(\"Returns 4 algorithm results\", () =\u003e pm.expect(j.results).to.be.an(\"array\").with.lengthOf(4));",
+                                                                                    "pm.test(\"Contains BFS, DFS, Greedy, A*\", () =\u003e { const names = j.results.map(r =\u003e r.algorithm); pm.expect(names).to.include.members([\"BFS\",\"DFS\",\"Greedy\",\"A*\"]); });",
+                                                                                    "pm.test(\"A* achieves optimal cost of 5\", () =\u003e { const astar = j.results.find(r =\u003e r.algorithm === \"A*\"); pm.expect(astar.cost).to.eql(5); pm.expect(astar.path).to.be.an(\"array\").that.is.not.empty; });",
+                                                                                    "pm.test(\"Winner is determined and valid\", () =\u003e pm.expect([\"BFS\",\"DFS\",\"Greedy\",\"A*\"]).to.include(j.winner));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "Runs BFS, DFS, Greedy, and A* on a 3x4 weighted grid with traffic (5) and wall (-1). Verifies A* finds optimal cost=5.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[[1,1,5,1],[1,-1,5,1],[1,1,1,1]],\"start\":[0,0],\"goal\":[2,3]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "UT-02: Run Race  Algorithm Subset (BFS + A*)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 201 Created\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const j = pm.response.json();",
+                                                                                    "pm.test(\"Returns exactly 2 selected algorithms\", () =\u003e { pm.expect(j.results).to.have.lengthOf(2); const names = j.results.map(r =\u003e r.algorithm); pm.expect(names).to.have.members([\"BFS\",\"A*\"]); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "Verifies algorithm selection filters execution to only BFS and A*.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[[1,1,5,1],[1,-1,5,1],[1,1,1,1]],\"start\":[0,0],\"goal\":[2,3],\"algorithms\":[\"BFS\",\"A*\"]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "UT-03: Run Race  Unreachable Goal (No Path)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 201 Created\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const j = pm.response.json();",
+                                                                                    "pm.test(\"Winner is null when no path exists\", () =\u003e pm.expect(j.winner).to.be.null);",
+                                                                                    "pm.test(\"All algorithms report null cost\", () =\u003e j.results.forEach(r =\u003e pm.expect(r.cost).to.be.null));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "Verifies graceful handling when goal is completely walled off.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[[1,-1,1],[1,-1,1],[1,-1,1]],\"start\":[0,0],\"goal\":[2,2]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "UT-04: Run Race  Cache Hit Verification",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 201 Created\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "pm.test(\"Served from engine cache (fromCache === true)\", () =\u003e pm.expect(pm.response.json().fromCache).to.eql(true));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "Re-runs UT-01 grid to verify CachedRaceEngine returns fromCache=true.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[[1,1,5,1],[1,-1,5,1],[1,1,1,1]],\"start\":[0,0],\"goal\":[2,3]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "UT-05: Get Race By ID",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"ID matches saved raceId\", () =\u003e pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"raceId\")));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races/{{raceId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races",
+                                                                               "{{raceId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Retrieves persisted race from SQLite by GUID.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "UT-06: Get Deterministic Race Replay",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Each algorithm has explored cells\", () =\u003e { const j = pm.response.json(); j.results.forEach(r =\u003e pm.expect(r.explored).to.be.an(\"array\").that.is.not.empty); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races/{{raceId}}/replay",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races",
+                                                                               "{{raceId}}",
+                                                                               "replay"
+                                                                           ]
+                                                              },
+                                                      "description":  "Retrieves full replay including explored cell arrays for animation.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ],
+                     "description":  "### Overview\n\nVerifies the native C# pathfinding engine (BFS, DFS, Greedy, A*), composite winner policy, algorithm subset filtering, engine caching, and deterministic replay retrieval.\n\n| Field | Details |\n|---|---|\n| **Report Section** | Section 2.3 (FR-02, FR-03) and Section 3.1 (Unit / API Tests) |\n| **Requirements** | FR-02, FR-03 |\n| **Modules Under Test** | RacesController, RunRaceCommandHandler, CSharpRaceEngine, WinnerPolicyService, CachedRaceEngine, RaceRepository |\n| **Preconditions** | Server running at {{baseUrl}}. UT-01 stores {{raceId}} for UT-05 and UT-06. |\n\n---\n\n### Test Cases\n\n| Test ID | Method \u0026 Endpoint | Expected | Verification Goal |\n|---|---|---|---|\n| **UT-01** | POST /api/races | 201 Created | Runs all 4 algorithms on weighted grid; confirms A* finds optimal cost (5) |\n| **UT-02** | POST /api/races | 201 Created | Runs subset [\"BFS\", \"A*\"]; confirms exactly 2 results returned |\n| **UT-03** | POST /api/races | 201 Created | Walled-off goal; confirms winner === null and all costs are \null |\n| **UT-04** | POST /api/races | 201 Created | Re-runs UT-01 grid; confirms \fromCache === true |\n| **UT-05** | GET /api/races/{{raceId}} | 200 OK | Retrieves persisted race by GUID |\n| **UT-06** | GET /api/races/{{raceId}}/replay | 200 OK | Confirms non-empty explored arrays for deterministic animation replay |"
+                 },
+                 {
+                     "name":  "03. Map Library CRUD - Integration Tests (IT-01..IT-04)",
+                     "item":  [
+                                  {
+                                      "name":  "IT-01: Save Custom Map Preset",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 201 Created\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const j = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\"mapId\", j.id);",
+                                                                                    "pm.test(\"Map name and ID returned\", () =\u003e { pm.expect(j.id).to.be.a(\"string\"); pm.expect(j.name).to.eql(\"Postman Verification Map\"); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/maps",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "maps"
+                                                                           ]
+                                                              },
+                                                      "description":  "Persists a new map preset in SQLite via EF Core.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"name\":\"Postman Verification Map\",\"grid\":[[1,1,5,1],[1,-1,5,1],[1,1,1,1]],\"defaultStart\":[0,0],\"defaultGoal\":[2,3]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "IT-02: Get All Saved Maps",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Contains saved mapId\", () =\u003e { const ids = pm.response.json().map(m =\u003e m.id); pm.expect(ids).to.include(pm.collectionVariables.get(\"mapId\")); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/maps",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "maps"
+                                                                           ]
+                                                              },
+                                                      "description":  "Lists all saved maps and verifies newly created map is present.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "IT-03: Get Saved Map By ID",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Grid matches 3x4 dimensions\", () =\u003e { const j = pm.response.json(); pm.expect(j.grid).to.have.lengthOf(3); pm.expect(j.grid[0]).to.have.lengthOf(4); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/maps/{{mapId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "maps",
+                                                                               "{{mapId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Fetches the specific saved map and validates grid dimensions.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "IT-04: Delete Saved Map",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 204 No Content\", () =\u003e pm.response.to.have.status(204));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/maps/{{mapId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "maps",
+                                                                               "{{mapId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Deletes the test map preset.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "IT-04b: Verify Deleted Map Returns 404",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 404 Not Found\", () =\u003e pm.response.to.have.status(404));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/maps/{{mapId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "maps",
+                                                                               "{{mapId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Confirms deleted map is no longer accessible.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ],
+                     "description":  "### Overview\n\nVerifies the full **Create, Read, List, and Delete (CRUD)** persistence lifecycle for custom grid maps across the API, Application, Infrastructure, and SQLite database layers.\n\n| Field | Details |\n|---|---|\n| **Report Section** | Section 2.3 (FR-04) and Section 4 (Integration Testing) |\n| **Requirements** | FR-04 |\n| **Modules Under Test** | MapsController, SaveMapCommandHandler, GetMapsQueryHandler, GetMapByIdQueryHandler, DeleteMapCommandHandler, MapRepository, AppDbContext |\n| **Preconditions** | Server running at {{baseUrl}}. IT-01 stores {{mapId}} used by IT-02 through IT-04b. |\n\n---\n\n### Test Cases\n\n| Test ID | Method \u0026 Endpoint | Expected | Verification Goal |\n|---|---|---|---|\n| **IT-01** | POST /api/maps | 201 Created | Persists a 3x4 custom map preset and stores {{mapId}} |\n| **IT-02** | GET /api/maps | 200 OK | Confirms saved {{mapId}} appears in the map list |\n| **IT-03** | GET /api/maps/{{mapId}} | 200 OK | Fetches map by GUID and verifies 3x4 grid dimensions |\n| **IT-04** | DELETE /api/maps/{{mapId}} | 204 No Content | Deletes the saved map from SQLite |\n| **IT-04b** | GET /api/maps/{{mapId}} | 404 Not Found | Confirms deleted map is no longer accessible |"
+                 },
+                 {
+                     "name":  "04. Statistics \u0026 Audio Sonification - Integration Tests (IT-05..IT-07)",
+                     "item":  [
+                                  {
+                                      "name":  "IT-05: Get Global Algorithm Statistics",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "const j = pm.response.json();",
+                                                                                    "pm.test(\"totalRaces is \u003e= 1\", () =\u003e pm.expect(j.totalRaces).to.be.at.least(1));",
+                                                                                    "pm.test(\"wins \u0026 winPercentages contain all 4 algos\", () =\u003e { [\"BFS\",\"DFS\",\"Greedy\",\"A*\"].forEach(a =\u003e { pm.expect(j.wins).to.have.property(a); pm.expect(j.winPercentages).to.have.property(a); }); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/stats",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "stats"
+                                                                           ]
+                                                              },
+                                                      "description":  "Verifies win counts and percentages across all recorded races.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "IT-06: List Synthesized Audio Effects",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Returns non-empty list of WAV names\", () =\u003e pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);",
+                                                                                    "const list = pm.response.json(); if (list.length \u003e 0) pm.collectionVariables.set(\"effectName\", list[0]);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/audio/effects",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "audio",
+                                                                               "effects"
+                                                                           ]
+                                                              },
+                                                      "description":  "Verifies NAudio pre-generated sound effect list.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "IT-06b: Stream Pre-Generated Audio Effect WAV",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Content-Type is audio/wav\", () =\u003e pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"audio/wav\"));",
+                                                                                    "pm.test(\"WAV payload \u003e 100 bytes\", () =\u003e pm.expect(pm.response.responseSize).to.be.above(100));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "audio/wav"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/audio/effects/{{effectName}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "audio",
+                                                                               "effects",
+                                                                               "{{effectName}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Streams a real pre-generated WAV sound effect by name from IT-06."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "IT-07: Stream Dynamic Tone WAV",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200 OK\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Content-Type is audio/wav\", () =\u003e pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"audio/wav\"));",
+                                                                                    "pm.test(\"Binary WAV payload \u003e 100 bytes\", () =\u003e pm.expect(pm.response.responseSize).to.be.above(100));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/audio/tone?signal=Sine\u0026freq=440\u0026duration=0.1\u0026volume=0.5\u0026pan=0",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "audio",
+                                                                               "tone"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "signal",
+                                                                                    "value":  "Sine"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "freq",
+                                                                                    "value":  "440"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "duration",
+                                                                                    "value":  "0.1"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "volume",
+                                                                                    "value":  "0.5"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "pan",
+                                                                                    "value":  "0"
+                                                                                }
+                                                                            ]
+                                                              },
+                                                      "description":  "Verifies on-the-fly WAV synthesis returns audio/wav binary.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ],
+                     "description":  "### Overview\n\nVerifies global algorithm win-rate aggregation from SQLite (FR-05) and server-side WAV audio synthesis via NAudio (FR-06).\n\n| Field | Details |\n|---|---|\n| **Report Section** | Section 2.3 (FR-05, FR-06) and Section 4 (Integration Testing) |\n| **Requirements** | FR-05, FR-06 |\n| **Modules Under Test** | StatsController, GetStatsQueryHandler, AudioController, NAudioSoundEffectGenerator |\n| **Preconditions** | At least 1 race recorded (satisfied by UT-01). IT-06 stores {{effectName}} for IT-06b. |\n\n---\n\n### Test Cases\n\n| Test ID | Method \u0026 Endpoint | Expected | Verification Goal |\n|---|---|---|---|\n| **IT-05** | GET /api/stats | 200 OK | Confirms \totalRaces \u003e= 1 and all 4 algorithms present in wins and winPercentages |\n| **IT-06** | GET /api/audio/effects | 200 OK | Returns non-empty list of synthesized WAV assets |\n| **IT-06b** | GET /api/audio/effects/{{effectName}} | 200 OK | Streams valid \u0007udio/wav binary (\u003e 100 bytes) |\n| **IT-07** | GET /api/audio/tone | 200 OK | Synthesizes custom 440Hz Sine tone as \u0007udio/wav |"
+                 },
+                 {
+                     "name":  "05. Negative, Boundary \u0026 Validation Tests (NT-01..NT-06)",
+                     "item":  [
+                                  {
+                                      "name":  "NT-01: Empty Grid -\u003e 400 Bad Request",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 400 Bad Request\", () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "FluentValidation rejects empty grid.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[],\"start\":[0,0],\"goal\":[1,1]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "NT-02: Invalid Cell Value (99) -\u003e 400 Bad Request",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 400 Bad Request\", () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "Rejects cell values outside {1, 5, -1}.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[[1,99],[1,1]],\"start\":[0,0],\"goal\":[1,1]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "NT-03: Start Equals Goal -\u003e 400 Bad Request",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 400 Bad Request\", () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "Rejects race where start and goal are identical.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[[1,1],[1,1]],\"start\":[0,0],\"goal\":[0,0]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "NT-04: Unknown Algorithm Name -\u003e 400 Bad Request",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 400 Bad Request\", () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "Rejects unsupported algorithm names.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[[1,1],[1,1]],\"start\":[0,0],\"goal\":[1,1],\"algorithms\":[\"Dijkstra\"]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "NT-05: Non-Existent Race GUID -\u003e 404 Not Found",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 404 Not Found\", () =\u003e pm.response.to.have.status(404));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races/00000000-0000-0000-0000-000000000000",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races",
+                                                                               "00000000-0000-0000-0000-000000000000"
+                                                                           ]
+                                                              },
+                                                      "description":  "Returns 404 for unknown race ID.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "NT-06: Non-Existent Audio Effect -\u003e 404 Not Found",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 404 Not Found\", () =\u003e pm.response.to.have.status(404));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/audio/effects/does_not_exist.wav",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "audio",
+                                                                               "effects",
+                                                                               "does_not_exist.wav"
+                                                                           ]
+                                                              },
+                                                      "description":  "Returns 404 for unknown audio asset.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ],
+                     "description":  "### Overview\n\nVerifies defensive validation and error handling against invalid, malformed, boundary, and non-existent inputs so the API returns clean 400 Bad Request / 404 Not Found responses without 500 errors.\n\n| Field | Details |\n|---|---|\n| **Report Section** | Section 2.3 (FR-02) and Section 7 (Defect / Negative Testing) |\n| **Requirements** | FR-02 (Input Validation \u0026 Error Handling) |\n| **Modules Under Test** | RunRaceCommandValidator, ValidationBehavior, GlobalExceptionHandler, RacesController, AudioController |\n| **Preconditions** | Server running at {{baseUrl}}. |\n\n---\n\n### Test Cases\n\n| Test ID | Method \u0026 Endpoint | Expected | Verification Goal |\n|---|---|---|---|\n| **NT-01** | POST /api/races (empty grid) | 400 Bad Request | Rejects empty grid: [] |\n| **NT-02** | POST /api/races (cell value 99) | 400 Bad Request | Rejects cell values outside {1, 5, -1} |\n| **NT-03** | POST /api/races (start == goal) | 400 Bad Request | Rejects identical start and goal positions |\n| **NT-04** | POST /api/races (\"Dijkstra\") | 400 Bad Request | Rejects unsupported algorithm names |\n| **NT-05** | GET /api/races/0000...0000 | 404 Not Found | Returns 404 for unknown race GUID |\n| **NT-06** | GET /api/audio/effects/does_not_exist.wav | 404 Not Found | Returns 404 for missing audio asset |"
+                 },
+                 {
+                     "name":  "06. End-to-End System Testing Workflow (ST-01)",
+                     "item":  [
+                                  {
+                                      "name":  "ST-01a: Create Map for System Test",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"201 Created\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "pm.collectionVariables.set(\"stMapId\", pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/maps",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "maps"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"name\":\"ST-01 E2E Arena\",\"grid\":[[1,1,1,5,1],[1,-1,1,5,1],[1,-1,1,1,1],[1,1,1,-1,1]],\"defaultStart\":[0,0],\"defaultGoal\":[3,4]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "ST-01b: Run Full 4-Algo Race on Map",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"201 Created with 4 results\", () =\u003e { pm.response.to.have.status(201); const j = pm.response.json(); pm.expect(j.results).to.have.lengthOf(4); pm.collectionVariables.set(\"stRaceId\", j.id); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"grid\":[[1,1,1,5,1],[1,-1,1,5,1],[1,-1,1,1,1],[1,1,1,-1,1]],\"start\":[0,0],\"goal\":[3,4]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "ST-01c: Verify Race Appears in Paginated History",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"200 OK \u0026 contains stRaceId\", () =\u003e { pm.response.to.have.status(200); const j = pm.response.json(); pm.expect(j.items.map(x =\u003e x.id)).to.include(pm.collectionVariables.get(\"stRaceId\")); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/races?page=1\u0026pageSize=5",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "races"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "page",
+                                                                                    "value":  "1"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "pageSize",
+                                                                                    "value":  "5"
+                                                                                }
+                                                                            ]
+                                                              },
+                                                      "description":  "",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "ST-01d: Cleanup System Test Map",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"204 No Content\", () =\u003e pm.response.to.have.status(204));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/maps/{{stMapId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "maps",
+                                                                               "{{stMapId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ],
+                     "description":  "### Overview\n\nExecutes a complete end-to-end user workflow across all 4 Clean Architecture layers (NavX.Api -\u003e NavX.Application -\u003e NavX.Infrastructure -\u003e NavX.Domain + SQLite).\n\n| Field | Details |\n|---|---|\n| **Report Section** | Section 5 (System Testing) |\n| **Requirements** | FR-01 through FR-06 |\n| **Modules Under Test** | Full 4-layer Clean Architecture backend + SQLite persistence |\n| **Preconditions** | Server running at {{baseUrl}}. Uses chained {{stMapId}} and {{stRaceId}} variables. |\n\n---\n\n### Workflow Steps\n\n| Step | Method \u0026 Endpoint | Expected | Verification Goal |\n|---|---|---|---|\n| **ST-01a** | POST /api/maps | 201 Created | Creates a 4x5 arena map and stores {{stMapId}} |\n| **ST-01b** | POST /api/races | 201 Created | Runs all 4 algorithms on the map and stores {{stRaceId}} |\n| **ST-01c** | GET /api/races?page=1\u0026pageSize=5 | 200 OK | Confirms {{stRaceId}} appears in paginated race history |\n| **ST-01d** | DELETE /api/maps/{{stMapId}} | 204 No Content | Cleans up the system test map |"
+                 }
+             ]
+}
