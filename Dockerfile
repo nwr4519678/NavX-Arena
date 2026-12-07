@@ -35,28 +35,15 @@ RUN dotnet publish src/backend/NavX.Api/NavX.Api.csproj \
 # ── Stage 3: Runtime image ───────────────────────────────────
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
-# Install Python 3 (stdlib only — no pip packages needed)
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
-# Copy the published .NET app
+# Copy the published .NET app (includes native C# Algorithm Engine)
 COPY --from=backend-builder /app/publish ./
 
 # Copy the React build into wwwroot so .NET serves it as static files
 COPY --from=frontend-builder /frontend/dist ./wwwroot/
 
-# Copy the Python Algorithm Engine (all .py files, no bytecode)
-COPY src/backend/NavX.AlgorithmEngine/ ./NavX.AlgorithmEngine/
-
 # ── Environment ──────────────────────────────────────────────
-# Use the system python3 (installed above)
-ENV PythonEngine__Executable=python3
-# Absolute path inside the container
-ENV PythonEngine__EnginePath=/app/NavX.AlgorithmEngine/main.py
-
 ENV ASPNETCORE_URLS=http://+:5000
 ENV ASPNETCORE_ENVIRONMENT=Production
 
