@@ -1,0 +1,25 @@
+# SPARQL (Protégé → Window → Tabs → SPARQL Query, or any SPARQL engine).
+# NOTE: Protégé's SPARQL tab queries asserted axioms by default. To query INFERRED
+# facts: run the reasoner, then File → Export inferred axioms as ontology,
+# open/query that exported file.
+
+PREFIX : <http://www.example.org/smart-it-helpdesk#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# S1: Ticket, description and responsible team (needs inferred responsibleTeam)
+SELECT ?ticket ?description ?team
+WHERE {
+  ?issue :ticketID ?ticket ;
+         :issueDescription ?description ;
+         :responsibleTeam ?team .
+}
+ORDER BY ?ticket
+
+# S2: All high-priority issues with the person who reported them
+# SELECT ?issue ?reporter
+# WHERE { ?issue rdf:type :HighPriorityIssue ; :reportedBy ?reporter . }
+
+# S3: Workload per team (number of issues each team handles)
+# SELECT ?team (COUNT(?issue) AS ?issues)
+# WHERE { ?team :handlesIssue ?issue . }
+# GROUP BY ?team
