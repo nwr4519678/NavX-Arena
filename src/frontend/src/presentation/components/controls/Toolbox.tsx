@@ -3,8 +3,8 @@ import {
   Flag, Target, Car, AlertTriangle, ShieldAlert,
   Dices, RotateCcw, MapPin, BookmarkPlus, Layers,
 } from 'lucide-react';
-import { PaintTool } from '../../domain/models/types';
-import { PRESET_MAPS, MapPreset } from '../../domain/rules/presetMaps';
+import { PaintTool } from '../../../domain/models/types';
+import { PRESET_MAPS, MapPreset } from '../../../domain/rules/presetMaps';
 
 interface Props {
   currentTool: PaintTool;

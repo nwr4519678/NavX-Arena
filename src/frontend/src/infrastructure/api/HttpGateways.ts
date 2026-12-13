@@ -1,3 +1,10 @@
+/**
+ * Infrastructure Layer — HTTP API Gateways
+ * ----------------------------------------
+ * Implements the Application layer ports (`RaceGateway`, `MapGateway`, `StatsGateway`)
+ * by communicating with the .NET 10 backend REST API (`/api/races`, `/api/maps`, `/api/stats`).
+ * Uses same-origin `/api` by default so the compiled SPA works seamlessly when served from `wwwroot/`.
+ */
 import { MapGateway, RaceGateway, StatsGateway } from '../../application/ports/ports';
 import { AlgorithmName, Position, RaceResult, SavedMap, Stats } from '../../domain/models/types';
 

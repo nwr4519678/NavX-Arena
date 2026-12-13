@@ -1,8 +1,8 @@
 import React from 'react';
 import { Volume2, Play, X, Headphones, Radio, Music, Waves } from 'lucide-react';
-import { useContainer } from '../../app/container';
-import { ALGORITHMS, AlgorithmName } from '../../domain/models/types';
-import { SoundEvent } from '../../application/ports/ports';
+import { useContainer } from '../../../app/container';
+import { ALGORITHMS, AlgorithmName } from '../../../domain/models/types';
+import { SoundEvent } from '../../../application/ports/ports';
 
 interface Props {
   isOpen: boolean;
