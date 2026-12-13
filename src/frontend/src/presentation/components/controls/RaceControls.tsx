@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Play, Pause, RotateCcw, FastForward, Database, Sparkles, Flame } from 'lucide-react';
-import { AlgorithmName } from '../../domain/models/types';
+import { AlgorithmName } from '../../../domain/models/types';
 import { AlgorithmPicker } from './AlgorithmPicker';
 
 interface Props {

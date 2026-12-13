@@ -1,6 +1,6 @@
 import React from 'react';
 import { Zap } from 'lucide-react';
-import { ALGORITHMS, AlgorithmName } from '../../domain/models/types';
+import { ALGORITHMS, AlgorithmName } from '../../../domain/models/types';
 
 const ALGO_LIST: AlgorithmName[] = ['BFS', 'DFS', 'Greedy', 'A*'];
 

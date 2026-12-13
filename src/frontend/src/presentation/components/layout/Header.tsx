@@ -3,7 +3,7 @@ import {
   Volume2, VolumeX, Headphones, History, BarChart3,
   Wifi, WifiOff, Zap, ChevronRight,
 } from 'lucide-react';
-import { useContainer } from '../../app/container';
+import { useContainer } from '../../../app/container';
 
 interface Props {
   onOpenLegend: () => void;

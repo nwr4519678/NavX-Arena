@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BookmarkPlus, X, Trash2, Check, Map, FolderOpen, Grid3X3 } from 'lucide-react';
-import { useContainer } from '../../app/container';
-import { Position, SavedMap } from '../../domain/models/types';
+import { useContainer } from '../../../app/container';
+import { Position, SavedMap } from '../../../domain/models/types';
 
 interface Props {
   isOpen: boolean;

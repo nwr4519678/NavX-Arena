@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart3, X, Award, Hash, TrendingUp, Info } from 'lucide-react';
-import { useContainer } from '../../app/container';
-import { Stats, ALGORITHMS, AlgorithmName } from '../../domain/models/types';
+import { useContainer } from '../../../app/container';
+import { Stats, ALGORITHMS, AlgorithmName } from '../../../domain/models/types';
 
 interface Props {
   isOpen: boolean;
